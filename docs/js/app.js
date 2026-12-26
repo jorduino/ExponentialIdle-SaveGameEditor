@@ -1,4 +1,4 @@
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const { createApp, reactive, watch } = Vue;
 
 const VARIABLE_SYMBOLS = ['x', 'y', 'z', 's', 'u', 'v', 'w', 'α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'ν', 'ξ'];
