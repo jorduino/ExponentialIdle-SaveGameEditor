@@ -55,7 +55,7 @@ There is no build step. The `docs` folder is the website: edit a file and reload
 | `docs/js/optimizers.js` | The quick actions |
 | `docs/js/stars.js` | The calculation behind Auto Stars |
 | `docs/js/translations.js` | Texts from the game, in 23 languages |
-| `docs/vendor/` | Unmodified copies of Vue and the Bootswatch theme |
+| `docs/vendor/` | Copies of Vue and the Bootswatch theme. The only change is that the theme no longer loads a font from Google |
 | `tests/` | Tests for everything except the interface |
 
 Run the tests with `npm test`. This needs a recent version of [Node.js](https://nodejs.org), but no `npm install`.
