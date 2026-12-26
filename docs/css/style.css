@@ -28,3 +28,15 @@ kbd { unicode-bidi: isolate; }
 
 .columns { columns: 16rem; column-gap: 20px; }
 .columns > li { break-inside: avoid; }
+
+.simulation { font-variant-numeric: tabular-nums; }
+.simulation tbody { border-top: 0; }
+.simulation tr:not(.details) > :not(:first-child) { text-align: right; white-space: nowrap; }
+.simulation th { font-weight: normal; }
+.simulation .btn-link { color: rgb(var(--bs-link-color-rgb)); }
+.simulation .details td { padding-bottom: 1rem; }
+@media (max-width: 575px) {
+	.simulation { font-size: 0.85rem; }
+	.simulation .btn { font-size: inherit; }
+	.simulation th, .simulation td { padding-inline: 0.25rem; }
+}

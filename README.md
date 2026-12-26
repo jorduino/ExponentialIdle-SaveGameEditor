@@ -10,6 +10,7 @@ This is a fork of the [original editor](https://github.com/UnknownCollections/Ex
 
 - **Works with newer saves.** It has been updated for save version 149. The original was made for versions up to 123.
 - **Better star and student results.** Auto Stars counts the stars you get from achievements, and Auto Students takes the theory income research into account.
+- **Theory simulation.** See which theory gives the most τ right now, how to set it up and when to publish.
 - **Private and offline.** Auto Stars runs in your browser instead of sending your progress to another website.
 - **Easier on phones.** Copying and pasting works on iPhone, and there is always a text box to fall back on.
 - **Harder to lose track.** You can see which save is loaded and go back to the original.
@@ -41,6 +42,10 @@ The text box always holds the result of your last save or quick action. If your 
 
 Quick actions use the save in the text box, or the one in your clipboard if the box is empty. The line under the text box shows when the loaded save was made. After playing some more, paste your new save first, or you will be changing the old one.
 
+### Theory simulation
+
+After loading a save, open **Theory Simulation** to see which of your theories raises τ the fastest. Tap a theory for its milestones, what to buy and when to publish. **Idle** is for leaving it to auto-buy, **Active** for buying some upgrades by hand. It only shows advice and doesn't change your save. Expect the real game to be a few percent off.
+
 ### Privacy
 
 Your save stays in your browser. All quick actions run there too, without an internet connection.
@@ -66,6 +71,8 @@ There is no build step. The `docs` folder is the website: edit a file and reload
 | `docs/js/crypto.js` | Encryption and decryption |
 | `docs/js/optimizers.js` | The quick actions |
 | `docs/js/stars.js` | The calculation behind Auto Stars |
+| `docs/js/theories.js` | The formulas and prices of theories 1 to 8 |
+| `docs/js/simulate.js` | The calculation behind the theory simulation |
 | `docs/js/translations.js` | Texts from the game, in 23 languages |
 | `docs/vendor/` | Copies of Vue and the Bootswatch theme. The only change is that the theme no longer loads a font from Google |
 | `tests/` | Tests for everything except the interface |

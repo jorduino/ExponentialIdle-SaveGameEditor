@@ -23,6 +23,8 @@ const THEORY_NAMES = [
 	'IntegralCalculus', 'NumericalMethods', 'ChaosTheory', 'ConvergenceTest',
 ];
 
+const theoryName = id => (THEORY_NAMES[id] ? t(`Theory${THEORY_NAMES[id]}Name`) : t('StudentsResearchTheoriesTitle', id + 1));
+
 /* ---------- Translations ---------- */
 
 function defaultLanguage() {
@@ -197,10 +199,7 @@ app.component('theory-card', {
 	props: { id: Number, theory: String },
 	emits: ['update:theory'],
 	computed: {
-		name() {
-			const name = THEORY_NAMES[this.id];
-			return name ? t(`Theory${name}Name`) : t('StudentsResearchTheoriesTitle', this.id + 1);
-		},
+		name() { return theoryName(this.id); },
 		lists() {
 			const upgrades = t('MainPageUpgrades');
 			return [
@@ -216,6 +215,83 @@ app.component('theory-card', {
 		bigFromText: text => formatBig(JSON.parse(text), 3),
 		setSection(id, data) { this.$emit('update:theory', withTheorySection(this.theory, id, data)); },
 		setItem(id, index, field, value) { this.$emit('update:theory', withTheoryListItem(this.theory, id, index, field, value)); },
+	},
+});
+
+/* ---------- Theory simulation ---------- */
+
+const bigText = log => formatBig(log < 6 ? makeBig(1, 10 ** log, 0) : makeBig(1, log - 6, 1), 2);
+const shortNumber = n => (n < 1000 ? n.toFixed(2) : bigText(log10(n)));
+const percent = part => `${Math.round(part * 100)}%`;
+
+function duration(seconds) {
+	if (seconds < 595) { // short enough for the seconds to matter
+		const tens = Math.max(1, Math.round(seconds / 10));
+		return [[Math.floor(tens / 6), 'min'], [tens % 6 * 10, 's']].filter(([amount]) => amount > 0).map(([amount, unit]) => `${amount} ${unit}`).join(' ');
+	}
+	const minutes = Math.round(seconds / 60);
+	const parts = [[Math.floor(minutes / 1440), 'd'], [Math.floor(minutes / 60) % 24, 'h'], [minutes % 60, 'min']].filter(([amount]) => amount > 0);
+	return parts.slice(0, 2).map(([amount, unit]) => `${amount} ${unit}`).join(' ');
+}
+
+const simulationResults = reactive({}); // kept when the card is gone, by simulationKey()
+const simulationKey = ({ id, tau, extraBonus }) => `${id} ${tau} ${extraBonus}`;
+
+app.component('theory-simulation', {
+	template: '#theory-simulation-template',
+	props: { inputs: Array }, // see simulationInputs()
+	data: () => ({ isActive: false, openId: null, round: 0 }),
+	computed: {
+		rows() {
+			const rows = this.inputs.map(input => {
+				const result = simulationResults[simulationKey(input)];
+				return { ...input, name: theoryName(input.id), isDone: result !== undefined, shown: (this.isActive && result?.active) || result?.idle };
+			});
+			return rows.sort((a, b) => (b.shown?.run.rate ?? -1) - (a.shown?.run.rate ?? -1) || a.id - b.id);
+		},
+	},
+	watch: {
+		inputs: { immediate: true, handler(now, before) { if (JSON.stringify(now) !== JSON.stringify(before)) this.simulate(); } },
+	},
+	unmounted() { this.round++; },
+	methods: {
+		bigText, shortNumber, percent, duration,
+		async simulate() {
+			const round = ++this.round;
+			for (const input of this.inputs) {
+				const key = simulationKey(input);
+				if (simulationResults[key] !== undefined) continue;
+				const result = await finishSlowly(simulateTheory(input), () => this.round === round);
+				if (result === undefined) return; // another save, or the card is gone
+				simulationResults[key] = Object.freeze(result);
+			}
+		},
+		/** What the opened row says. */
+		details({ id, tau, shown: { plan, run } }) {
+			const theory = THEORIES[id];
+			const { off, late, hand, cycle } = plan;
+			const available = availableUpgrades(theory, plan.milestones);
+			const names = isWanted => available.filter(isWanted).map(i => theory.upgrades[i].name).join(', ');
+			const isByHand = i => hand && theory.upgrades[i].isSlow;
+			const milestoneTexts = levels => theory.milestones.map(({ text }, i) => (levels[i] ? `${levels[i]} × ${text}` : '')).filter(Boolean);
+			return {
+				milestones: milestoneTexts(plan.milestones),
+				cycle: cycle?.map(({ seconds, milestones }) => ({ seconds, milestones: milestoneTexts(milestones) })),
+				hand,
+				auto: names(i => !off.has(i) && !isByHand(i)),
+				byHand: names(i => !off.has(i) && isByHand(i)),
+				off: names(i => off.has(i)),
+				late: late && {
+					from: late.from, tau: bigText(late.from === 1 ? tau : tauAt({ theory, tau }, late.from)),
+					off: names(i => late.off.has(i) && !off.has(i)), on: names(i => off.has(i) && !late.off.has(i)),
+				},
+				maximum: id === 4 && (plan.milestones[1] ? `c₂ × c₃${['', '^1.05', '^1.1'][plan.milestones[2]]}` : 'c₂'),
+				near: bigText(Math.max(0, tau - NEAR)),
+				isNewMilestone: !cycle && milestonesAt(theory, run.tau) > milestonesAt(theory, tau),
+				stopAt: run.stopAt,
+				tau: bigText(run.tau),
+			};
+		},
 	},
 });
 
@@ -244,7 +320,7 @@ app.component('editor-page', {
 		unlockedVariables() { return unlockableVariables(this.save).filter(({ key }) => getValue(this.save, key)).length; },
 	},
 	methods: {
-		getValue, setValue, numberedKeys, groupKeys, keyToWords,
+		getValue, setValue, numberedKeys, groupKeys, keyToWords, simulationInputs,
 		achievementText: (type, id) => findText(`Achievement${type}${id}`) ?? '',
 
 		async load() {
