@@ -306,12 +306,12 @@
 
 	<script type="text/x-template" id="faq-page-template">
 			<card>
-				<template #title>Why did you create this?</template>
-				I was curious how the game worked internally. So I decided to make this app a by-product of that information.
+				<template #title>Why was this made?</template>
+				The original author, UnknownCollections, was curious how the game worked internally and made this app as a by-product. This version is a fork that is kept up to date with the game.
 			</card>
 			<card>
-				<template #title>Why do you require an in-game purchase to use this app?</template>
-				Initially, I didn't have this in place. However, I realized that this app can give you the advantages of one of the in-game purchases (Permanent Ad Reward). This means the app could lessen the game creator's monetary support. So, I either had to kill this project or implement the purchase requirement.
+				<template #title>Why does this app require an in-game purchase?</template>
+				This app can give you the advantages of one of the in-game purchases (Permanent Ad Reward). Without the requirement, it could take away income from the game's developer.
 			</card>
 			<card>
 				<template #title>How are the save games encrypted?</template>
@@ -322,20 +322,20 @@
 				The Exponential Idle game developer requested that a flag be set on exported save games so that the leaderboard could remain reputable. This editor sets it when you change anything yourself or add an offline week. Auto Stars and Auto Students only spend what you already have, so they don't set it. A flag that is already set is never removed.
 			</card>
 			<card>
-				<template #title>Why did you make this open-source at all?</template>
-				It is my deepest hope that someone can use any or all of this code to learn something new.
+				<template #title>Why is this open source?</template>
+				So that anyone can check what it does with their save, improve it, or learn something new from it.
 			</card>
 			<card>
 				<template #title>Where did the translations come from?</template>
-				The game has a beautiful language mechanism and a fantastic team of translators. Where possible, I tried to use game keywords so that this app could be automatically translated, even at a small cost of clarity.
+				The game has a beautiful language mechanism and a fantastic team of translators. Where possible, this app uses the game's own texts so that it is translated automatically, even at a small cost of clarity.
 			</card>
 			<card>
-				<template #title>I am the author of one of the translations. Unfortunately, I do not want you to use my work. Can you remove it?</template>
+				<template #title>I am the author of one of the translations. I do not want my work to be used here. Can it be removed?</template>
 				Send a pull request with the <kbd>docs/js/translations.js</kbd> file edited and proof that you are its author to remove your work.
 			</card>
 			<card>
 				<template #title>The app doesn't work!</template>
-				Make an issue in this app's Github repo following the proper issue guidelines.
+				<a href="https://github.com/jorduino/ExponentialIdle-SaveGameEditor/issues">Open an issue on GitHub</a> and describe what you did and what happened. Don't post your save publicly unless you're happy to share it.
 			</card>
 			<card>
 				<template #title>The app corrupted my save!</template>
@@ -343,7 +343,7 @@
 			</card>
 			<card>
 				<template #title>The app froze my phone!</template>
-				This can happen if the game attempts to load an invalid save. If this happens, please make an issue in this app's Github repo and include what you changed.
+				This can happen if the game attempts to load an invalid save. If this happens, please <a href="https://github.com/jorduino/ExponentialIdle-SaveGameEditor/issues">open an issue on GitHub</a> and include what you changed.
 			</card>
 			<card>
 				<template #title>What are some practical, non-cheaty things you can do?</template>
@@ -363,7 +363,7 @@
 			</card>
 			<card>
 				<template #title>What about other games?</template>
-				If the game works similarly (import/export of save games), and the game is interesting, send me an email.
+				This app only supports Exponential Idle. The code is free to use if you want to make an editor for a similar game.
 			</card>
 	</script>
 
