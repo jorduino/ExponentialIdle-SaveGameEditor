@@ -187,6 +187,9 @@
 		</div>
 		<textarea class="form-control bg-dark text-white" id="savegame-input" ref="input" :rows="save ? 3 : 6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
 			v-model="encoded" @input="load" @click="$event.target.select()"></textarea>
+		<div v-if="save" id="loaded-save" class="py-2">
+			Loaded save: <strong>{{ saveTime }}</strong> &middot; f(t) = <strong>{{ saveProgress }}</strong>
+		</div>
 		<div class="btn-group mb-4 d-flex">
 			<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="paste"><icon name="clipboard"></icon> Paste</button>
 			<button v-if="save" type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="store"><icon name="save"></icon> Save</button>

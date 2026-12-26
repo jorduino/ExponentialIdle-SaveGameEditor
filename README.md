@@ -27,7 +27,7 @@ The text box always holds the result of your last save or quick action. If your 
 | Auto Stars | Spends your stars on the best permanent variable levels |
 | Auto Students | Spends your free students on the best research |
 
-Quick actions use the save in the text box, or the one in your clipboard if the box is empty. After playing some more, paste your new save before using them. Otherwise you will be changing the old one.
+Quick actions use the save in the text box, or the one in your clipboard if the box is empty. The line under the text box shows when the loaded save was made. After playing some more, paste your new save first, or you will be changing the old one.
 
 ### Privacy
 

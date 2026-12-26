@@ -227,6 +227,12 @@ app.component('editor-page', {
 		showQuickHelp: false,
 	}),
 	computed: {
+		/** When the save was made. Unlike the closing time, this isn't changed by "+1 Offline Week". */
+		saveTime() {
+			const time = new Date(this.save.LastTimeUtc ? getValue(this.save, 'LastTimeUtc') : NaN);
+			return isNaN(time) ? 'unknown date' : time.toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+		},
+		saveProgress() { return formatBig(getValue(this.save, 'FunctionValue'), 2); },
 		unlockedVariables() { return unlockableVariables(this.save).filter(({ key }) => getValue(this.save, key)).length; },
 	},
 	methods: {
