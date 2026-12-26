@@ -332,7 +332,7 @@ app.component('editor-page', {
 				this.busy = false;
 			}
 		},
-		/** Runs an action on a copy, because the save can be edited or replaced while the action is waiting for an answer. */
+		/** Runs an action on a copy, because the save can be edited or replaced while the action is waiting. */
 		async apply(action) {
 			const save = this.save;
 			const before = { ...save };

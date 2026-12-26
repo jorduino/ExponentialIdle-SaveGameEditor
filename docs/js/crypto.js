@@ -122,7 +122,6 @@ async function transformBytes(bytes, transform) {
 }
 const gzip = bytes => transformBytes(bytes, new CompressionStream('gzip'));
 const gunzip = bytes => transformBytes(bytes, new DecompressionStream('gzip'));
-const deflateRaw = bytes => transformBytes(bytes, new CompressionStream('deflate-raw'));
 
 async function encrypt(text) {
 	const plain = new TextEncoder().encode(text);

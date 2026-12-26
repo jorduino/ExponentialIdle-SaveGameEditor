@@ -31,7 +31,7 @@ Quick actions use the save in the text box, or the one in your clipboard if the 
 
 ### Privacy
 
-Your save stays in your browser. Auto Stars needs an internet connection: it downloads the star calculator from GitHub and runs it on [tio.run](https://tio.run), sending only your f(t), star count and supremacy level.
+Your save stays in your browser. All quick actions run there too, without an internet connection.
 
 More questions are answered in the [FAQ](https://habjo.net/ExponentialIdle-SaveGameEditor/#/faq).
 
@@ -53,6 +53,7 @@ There is no build step. The `docs` folder is the website: edit a file and reload
 | `docs/js/save.js` | Loading and exporting saves, big numbers and theories |
 | `docs/js/crypto.js` | Encryption and decryption |
 | `docs/js/optimizers.js` | The quick actions |
+| `docs/js/stars.js` | The calculation behind Auto Stars |
 | `docs/js/translations.js` | Texts from the game, in 23 languages |
 | `docs/vendor/` | Unmodified copies of Vue and the Bootswatch theme |
 | `tests/` | Tests for everything except the interface |
@@ -79,7 +80,7 @@ If something doesn't work, [open an issue](https://github.com/jorduino/Exponenti
 
 - [Exponential Idle](https://conicgames.github.io/exponentialidle/index.html) by Gilles-Philippe Paillé at Conic Games. Community: [Reddit](https://www.reddit.com/r/ExponentialIdle), [Discord](https://discord.gg/S9UheTC)
 - [Original save game editor](https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor) by UnknownCollections
-- [Star optimizer](https://github.com/1ekf/ExidleStars) by Eaux Tacous#1021
+- Star optimizer formulas from the [Exponential Idle Wiki](https://exponential-idle.fandom.com/wiki/Instructions), with results checked against the [star optimizer](https://github.com/1ekf/ExidleStars) by Eaux Tacous#1021
 - [Student optimizer](https://github.com/Niedzielan/ExponentialIdleStudentOptimiser) formulas by Niedzielan
 
 The [acknowledgments page](https://habjo.net/ExponentialIdle-SaveGameEditor/#/acknowledgments) also lists the game's translators and the open source software used.

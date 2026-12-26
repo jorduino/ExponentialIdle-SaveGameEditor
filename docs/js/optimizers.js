@@ -96,14 +96,7 @@ function optimizeStudents(save) {
 	return `Optimized ${used} students.`;
 }
 
-/* ---------- Stars ----------
- * Runs the Wolfram Language calculator by Eaux Tacous#1021 (https://github.com/1ekf/ExidleStars, GPL-3.0)
- * on https://tio.run, the same way https://conicgames.github.io/exponentialidle/stars.html does.
- */
-
-const STAR_CALCULATOR_URL = 'https://raw.githubusercontent.com/1ekf/ExidleStars/d248589f64f70d62d9c3c7fe63e832a1612bd324/Calculator.wls';
-const TIO_URL = 'https://tio.run/cgi-bin/static/fb67788fd3d1ebf92e66b295525335af-run/';
-const STAR_VARIABLES = 19;
+/* ---------- Stars ---------- */
 
 // Stars rewarded by each achievement, from https://exponential-idle.fandom.com/wiki/Achievements.
 // The save only stores which achievements are unlocked. Achievements missing here count as 0 stars.
@@ -132,51 +125,21 @@ function totalStars(save) {
 
 const unlockableVariables = save => numberedKeys(save, 'VariableIsAvailable').slice(4); // x, y, z and s are always available
 
-/** Runs a Wolfram Language program on tio.run and returns what it printed. */
-async function runOnTio(code) {
-	const file = (name, text) => `F${name}\0${new TextEncoder().encode(text).length}\0${text}`;
-	const request = `Vlang\x001\0mathematica\0${file('.code.tio', code)}${file('.input.tio', '')}Vargs\x000\0R`;
-	const body = await deflateRaw(new TextEncoder().encode(request));
-	const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-	const response = await fetch(TIO_URL + token, { method: 'POST', body, signal: AbortSignal.timeout(30_000) });
-	if (response.status !== 200) throw new Error(`tio.run responded with ${response.status}`);
-	const text = new TextDecoder().decode(await gunzip(new Uint8Array(await response.arrayBuffer())));
-	return text.slice(16).split(text.slice(0, 16))[0]; // output sections are separated by a random 16 character marker
-}
-
-function parseStarResult(output) {
-	const used = /^stars used: (\d+)/m.exec(output);
-	const grid = /^Grid.*$/m.exec(output);
-	const levels = grid ? Array.from(grid[0].matchAll(/NumberForm\[(\d+),/g), match => Number(match[1])) : [];
-	if (!used || levels.length !== STAR_VARIABLES) throw new Error(`Unexpected star calculator output: ${output.slice(0, 500)}`);
-	return { used: Number(used[1]), levels };
-}
-
 async function optimizeStars(save) {
 	if (!unlockableVariables(save).every(({ key }) => getValue(save, key))) {
 		throw new UserError('Unable to calculate optimal stars, all variables must be unlocked');
 	}
-	const logF = Math.trunc(bigLogLog10(getValue(save, 'FunctionValue')));
+	const logF = bigLogLog10(getValue(save, 'FunctionValue'));
 	if (!(logF >= 10)) throw new UserError('Unable to calculate optimal stars, f(t) too small. Must be greater than ee10');
 	const available = Math.floor(totalStars(save) - bigToNumber(getValue(save, 'StarsPermanentUsedAmount2')));
 	if (available <= 50) throw new UserError('Unable to calculate optimal stars, available stars too small. Must have more than 50 free');
 
-	const supremacyLevel = Math.min(24, getValue(save, 'UpgradeLevel3002'));
-	const args = [logF, available, ...(supremacyLevel ? [supremacyLevel] : [])];
-	let result;
-	try {
-		const source = await fetch(STAR_CALCULATOR_URL);
-		if (!source.ok) throw new Error(`The star calculator download responded with ${source.status}`);
-		const program = `${await source.text()}\nMemoryConstrained[TimeConstrained[EvaluationData[Catch[calcoptBLP[${args}]]], 10], 100*^6]`;
-		result = parseStarResult(await runOnTio(program));
-	} catch (e) {
-		console.debug(e);
-		throw new UserError('The star calculator (tio.run) did not return a result. Please try again later.');
-	}
-	result.levels.forEach((level, i) => {
+	await new Promise(resolve => setTimeout(resolve, 50)); // let the page show that it is busy, because this can take a few seconds
+	const { levels, used } = optimalPermanentLevels(logF, available, Math.min(24, getValue(save, 'UpgradeLevel3002')));
+	levels.forEach((level, i) => {
 		setValue(save, `VariableFreeLevel${i + 1}`, level);
 		setValue(save, `StarBonusLevel${4001 + i}`, level);
 	});
-	setValue(save, 'StarsUsedAmount2', makeBig(1, result.used, 0));
+	setValue(save, 'StarsUsedAmount2', makeBig(1, used, 0));
 	return 'Updated all permanent variable levels.';
 }

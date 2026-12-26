@@ -85,12 +85,68 @@ test('the student distribution is the best one', () => {
 	assert.ok(Math.abs(site.distributeStudents(boosts, students).phi - best) < 1e-9);
 });
 
-test('star calculator output is parsed', () => {
-	const rows = Array.from({ length: 19 }, (_, i) => `{y, NumberForm[${i}, Infinity, NumberSigns -> {-, +}], 0, 1}`).join(', ');
-	const result = site.parseStarResult(`LP size\nstars used: 4993\nstars left: 7\nGrid[{{variable}, ${rows}}]\n`);
-	assert.equal(result.used, 4993);
-	assert.deepEqual([...result.levels], Array.from({ length: 19 }, (_, i) => i));
-	assert.throws(() => site.parseStarResult('Error: Timeout'));
+/** Total cost of permanent levels, by the formula on the wiki. */
+const starCost = levels => site.PERMANENT_VARIABLES.reduce((total, { price }, i) => {
+	for (let l = 0; l < levels[i]; l++) total += Math.floor(price * l * Math.exp(price * l / 200) + 1);
+	return total;
+}, 0);
+
+test('permanent levels are at least as good as those of the original star calculator', () => {
+	// Results of https://github.com/1ekf/ExidleStars: log10(log10(f(t))), stars, level of the exponent upgrade, permanent levels
+	const results = [
+		[2500, 20000, 0, [1, 0, 0, 17, 0, 0, 50, 56, 0, 0, 0, 0, 0, 0, 1, 25, 37, 3, 3]],
+		[13759, 2861922, 3, [0, 61, 0, 0, 0, 0, 0, 0, 0, 36, 43, 0, 0, 4, 20, 85, 88, 49, 99]],
+		[20000, 5000000, 24, [0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 17, 151, 34, 81, 83, 75, 107]],
+		[3368, 24631040, 0, [11, 0, 7124, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4]],
+		[364, 253761, 0, [0, 0, 0, 0, 0, 0, 1025, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0]],
+	];
+	for (const [logF, stars, exponentLevel, expected] of results) {
+		const { levels, used } = site.optimalPermanentLevels(logF, stars, exponentLevel);
+		const variables = site.variableState(logF, exponentLevel);
+		assert.equal(starCost(levels), used);
+		assert.ok(used <= stars);
+		assert.ok(site.evaluatePower(variables, levels).total >= site.evaluatePower(variables, expected).total - 1e-8, `ee${logF}`);
+	}
+});
+
+test('permanent levels are the best ones', () => {
+	for (const logF of [12, 60, 300, 1500, 12000]) {
+		const stars = 60;
+		const variables = site.variableState(logF, 0);
+		const { weights } = site.evaluatePower(variables, variables.map(() => 0));
+		const power = (level, i) => 2 ** (Math.log2(level) + weights[i] + site.doublings(level));
+		// Exact answer: the best gain for every number of stars, adding one variable at a time
+		let best = Array(stars + 1).fill(0);
+		variables.forEach(({ level }, i) => {
+			const previous = best;
+			best = previous.map((_, budget) => {
+				let most = 0;
+				for (let levels = 0, cost = 0; cost <= budget; levels++) {
+					most = Math.max(most, previous[budget - cost] + power(level + levels, i) - power(level, i));
+					cost = starCost(variables.map((_, j) => (j === i ? levels + 1 : 0)));
+				}
+				return most;
+			});
+		});
+		const { levels } = site.optimalPermanentLevels(logF, stars);
+		const gain = levels.reduce((total, count, i) => total + power(variables[i].level + count, i) - power(variables[i].level, i), 0);
+		assert.ok(Math.abs(gain / best[stars] - 1) < 1e-6, `ee${logF}: ${gain} instead of ${best[stars]}`);
+	}
+});
+
+test('Auto Stars spends the free stars and keeps permanently used ones', async () => {
+	const save = await sampleSave({
+		FunctionValue: JSON.stringify({ Sign: 1, Exponent: 2494, Depth: 2 }),
+		StarsTapAmount2: big(20235), StarsTickAmount2: big(0), StarsMinigameAmount2: big(0), StarsPermanentUsedAmount2: big(235), UpgradeLevel3002: '0',
+	});
+	for (const { key } of site.numberedKeys(save, 'AchievementUnlocked')) save[key] = 'false';
+	for (const { key } of site.numberedKeys(save, 'VariableIsAvailable')) save[key] = 'true';
+	await site.optimizeStars(save);
+	assert.equal(save.StarBonusLevel4017, '37');
+	assert.equal(save.VariableFreeLevel17, '37');
+	assert.equal(site.bigToNumber(JSON.parse(save.StarsUsedAmount2)), 20000);
+	assert.equal(save.StarsPermanentUsedAmount2, big(235));
+	await assert.rejects(site.optimizeStars({ ...save, StarsTapAmount2: big(240) }), site.UserError);
 });
 
 test('an offline week moves the closing time back seven days', async () => {
