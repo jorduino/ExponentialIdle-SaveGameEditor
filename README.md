@@ -8,7 +8,7 @@ Edit your save from the Android and iOS game [Exponential Idle](https://conicgam
 
 - **Back up your save.** Keep a copy of the original somewhere safe, such as a notes app. There is no warranty for broken or lost saves.
 - **You need an in-game purchase.** The editor only opens saves that have the Permanent Ad Reward or one of the donations, to support the game's developer.
-- **Exported saves are marked as edited.** This may keep you off the game's leaderboard, even if you only used an optimizer.
+- **Your save may get marked as edited.** This may keep you off the game's leaderboard. Auto Stars and Auto Students don't set the mark, but any other change does, and a mark that is already there is never removed.
 
 ## How to use it
 

@@ -227,6 +227,7 @@ app.component('editor-page', {
 		save: null, // the loaded save, see save.js
 		busy: false,
 		original: null, // the save as it was loaded: { encoded, json }
+		unedited: '', // JSON of the loaded save with only optimizers applied; anything else counts as edited
 		restores: 0, // counts restores, so that inputs know when to drop what was typed
 		exported: '', // the loaded save as it is in the text box, to notice later edits
 		showImportHelp: false,
@@ -243,7 +244,7 @@ app.component('editor-page', {
 		unlockedVariables() { return unlockableVariables(this.save).filter(({ key }) => getValue(this.save, key)).length; },
 	},
 	methods: {
-		addOfflineWeek, optimizeStars, optimizeStudents, getValue, setValue, numberedKeys, groupKeys, keyToWords,
+		getValue, setValue, numberedKeys, groupKeys, keyToWords,
 		achievementText: (type, id) => findText(`Achievement${type}${id}`) ?? '',
 
 		async load() {
@@ -260,6 +261,7 @@ app.component('editor-page', {
 				this.save = save;
 				this.exported = JSON.stringify(save);
 				this.original = { encoded, json: this.exported };
+				this.unedited = this.exported;
 				this.warnAboutVersion(save);
 				return true;
 			} catch (e) {
@@ -293,7 +295,7 @@ app.component('editor-page', {
 			}
 			const json = JSON.stringify(this.save);
 			if (json !== this.exported) {
-				this.encoded = await exportSave(this.save);
+				this.encoded = await exportSave(this.save, json !== this.unedited);
 				this.exported = json;
 			}
 			return true;
@@ -303,6 +305,7 @@ app.component('editor-page', {
 			Object.assign(this.save, JSON.parse(this.original.json));
 			this.encoded = this.original.encoded;
 			this.exported = this.original.json;
+			this.unedited = this.original.json;
 			this.restores++;
 			showToast('Restored the save as it was when you loaded it.');
 		},
@@ -329,6 +332,19 @@ app.component('editor-page', {
 				this.busy = false;
 			}
 		},
+		/** Runs an action on a copy, because the save can be edited or replaced while the action is waiting for an answer. */
+		async apply(action) {
+			const save = this.save;
+			const before = { ...save };
+			const after = { ...save };
+			const message = await action(after);
+			if (this.save !== save) throw new UserError('Another save was loaded in the meantime, so nothing was changed.');
+			if (isOptimizer(action) && JSON.stringify(before) === this.unedited) this.unedited = JSON.stringify(after);
+			for (const key of Object.keys(after)) {
+				if (after[key] !== before[key]) save[key] = after[key];
+			}
+			return message;
+		},
 		/** Changes the save in the text box, or the one in the clipboard if the box is empty, and copies the result. */
 		quickAction(action) {
 			return this.run(async () => {
@@ -337,14 +353,14 @@ app.component('editor-page', {
 					if (!await this.load()) return;
 				}
 				if (!await this.updateText()) return;
-				const message = await action(this.save);
+				const message = await this.apply(action);
 				await this.updateText();
 				const copied = await writeClipboard(this.encoded);
 				showToast(`${message} ${copied ? 'The changed save is in your clipboard.' : 'Tap "Copy" to copy the changed save.'}`);
 			});
 		},
 		editorAction(action) {
-			return this.run(async () => showToast(await action(this.save)));
+			return this.run(async () => showToast(await this.apply(action)));
 		},
 		setUnlockedVariables(count) {
 			const variables = unlockableVariables(this.save);
@@ -367,5 +383,7 @@ app.component('faq-page', { template: '#faq-page-template' });
 app.component('acknowledgments-page', { template: '#acknowledgments-page-template' });
 
 Object.assign(app.config.globalProperties, { t, TRANSLATIONS, STAR_BONUSES, VARIABLE_SYMBOLS });
+// Not component methods, because Vue wraps those in new functions, which isOptimizer() would not recognize.
+Object.assign(app.config.globalProperties, { addOfflineWeek, optimizeStars, optimizeStudents });
 app.config.errorHandler = showError;
 app.mount('#app');

@@ -1,5 +1,8 @@
 // The quick actions. Each one takes a loaded save, changes it, and returns a message.
 
+/** These only spend what the player already has, so they don't mark a save as edited. */
+const isOptimizer = action => action === optimizeStars || action === optimizeStudents;
+
 const getValue = (save, key) => JSON.parse(save[key]);
 const setValue = (save, key, value) => { save[key] = JSON.stringify(value); };
 

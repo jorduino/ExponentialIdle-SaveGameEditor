@@ -14,7 +14,10 @@ async function sampleSave(changes = {}) {
 test('exporting a save changes nothing except the edited flag', async () => {
 	for (const encoded of encodedSaves) {
 		const save = { ...JSON.parse(await site.decrypt(encoded)), SessionDonate1Purchased: 'true', Unknown: '"é \\u0022 ✓"' };
-		assert.deepEqual(await site.loadSave(await site.exportSave(save)), { ...save, SessionEdited: 'true' });
+		assert.deepEqual(await site.loadSave(await site.exportSave(save, true)), { ...save, SessionEdited: 'true' });
+		for (const SessionEdited of ['true', 'false']) {
+			assert.deepEqual(await site.loadSave(await site.exportSave({ ...save, SessionEdited }, false)), { ...save, SessionEdited });
+		}
 	}
 });
 

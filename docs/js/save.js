@@ -24,9 +24,9 @@ async function loadSave(encoded) {
 	return save;
 }
 
-/** Every exported save is flagged as edited, so the game can keep its leaderboard fair. */
-function exportSave(save) {
-	const json = JSON.stringify({ ...save, SessionEdited: 'true' });
+/** Edited saves are flagged, so the game can keep its leaderboard fair. A flag that is already set is never removed. */
+function exportSave(save, isEdited) {
+	const json = JSON.stringify(isEdited ? { ...save, SessionEdited: 'true' } : save);
 	return encrypt(json.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
 }
 

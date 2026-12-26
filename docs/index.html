@@ -319,7 +319,7 @@
 			</card>
 			<card>
 				<template #title>Why does this app potentially disallow me from participating in the leaderboard?</template>
-				The Exponential Idle game developer requested that a flag be set on exported save games so that the leaderboard could remain reputable. This editor sets it on every save it exports, whatever was changed.
+				The Exponential Idle game developer requested that a flag be set on exported save games so that the leaderboard could remain reputable. This editor sets it when you change anything yourself or add an offline week. Auto Stars and Auto Students only spend what you already have, so they don't set it. A flag that is already set is never removed.
 			</card>
 			<card>
 				<template #title>Why did you make this open-source at all?</template>
@@ -332,10 +332,6 @@
 			<card>
 				<template #title>I am the author of one of the translations. Unfortunately, I do not want you to use my work. Can you remove it?</template>
 				Send a pull request with the <kbd>docs/js/translations.js</kbd> file edited and proof that you are its author to remove your work.
-			</card>
-			<card>
-				<template #title>If I load and export a save without changing anything, the save data string changes. Why?</template>
-				Your data stays the same, but the save is marked as edited and is compressed again, which changes the text.
 			</card>
 			<card>
 				<template #title>The app doesn't work!</template>
