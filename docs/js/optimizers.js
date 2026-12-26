@@ -98,9 +98,9 @@ function optimizeStudents(save) {
 
 /* ---------- Stars ---------- */
 
-// Stars rewarded by each achievement, from https://exponential-idle.fandom.com/wiki/Achievements.
+// Stars rewarded by each achievement, from https://exponential-idle.fandom.com/wiki/Achievements and the game itself.
 // The save only stores which achievements are unlocked. Achievements missing here count as 0 stars:
-// 33-36 and 39 don't exist in the game, and the rewards of 124-127 are not known yet.
+// 33-36 and 39 don't exist in the game.
 const ACHIEVEMENT_STARS = {
 	0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 5, 9: 2, 10: 3, 11: 4, 12: 2, 13: 3,
 	14: 5, 15: 1, 16: 1, 17: 1, 18: 1, 19: 2, 20: 3, 21: 5, 22: 1, 23: 2, 24: 1, 25: 1, 26: 1, 27: 3,
@@ -111,6 +111,7 @@ const ACHIEVEMENT_STARS = {
 	89: 5, 90: 1, 91: 5000, 92: 10000, 93: 250000, 94: 500000, 95: 1000000, 96: 5000, 97: 10000, 98: 25000, 99: 50000, 100: 100000, 101: 10000, 102: 10000,
 	103: 10000, 104: 10000, 105: 100000, 106: 100000, 107: 100000, 108: 100000, 109: 100000, 110: 100000, 111: 100000, 112: 100000, 113: 5, 114: 1, 115: 3, 116: 6,
 	117: 2, 118: 6, 119: 12, 120: 10, 121: 25, 122: 75, 123: 125,
+	124: 1000000, 125: 1000000, 126: 1000000, 127: 1000000, // custom theories
 };
 
 function achievementStars(save) {

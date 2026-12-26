@@ -159,6 +159,6 @@ test('achievement stars count towards the total', async () => {
 	const save = await sampleSave({ StarsTapAmount2: big(6), StarsTickAmount2: big(1000), StarsMinigameAmount2: big(100) });
 	for (const { key } of site.numberedKeys(save, 'AchievementUnlocked')) save[key] = 'false';
 	assert.equal(site.totalStars(save), 1106);
-	Object.assign(save, { AchievementUnlocked8: 'true', AchievementUnlocked105: 'true', AchievementUnlocked127: 'true' });
-	assert.equal(site.totalStars(save), 1106 + 5 + 100000); // 127 is newer than the list of rewards
+	Object.assign(save, { AchievementUnlocked8: 'true', AchievementUnlocked105: 'true', AchievementUnlocked127: 'true', AchievementUnlocked999: 'true' });
+	assert.equal(site.totalStars(save), 1106 + 5 + 100000 + 1000000); // 999 is not in the list of rewards
 });
