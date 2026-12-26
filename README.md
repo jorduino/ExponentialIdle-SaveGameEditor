@@ -4,6 +4,18 @@ Edit your save from the Android and iOS game [Exponential Idle](https://conicgam
 
 **Open the editor: <https://habjo.net/ExponentialIdle-SaveGameEditor/>**
 
+## Why this version
+
+This is a fork of the [original editor](https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor) by UnknownCollections, which was last updated in July 2021. The game has changed since then, so this version brings the editor up to date:
+
+- **Works with newer saves.** It has been updated for save version 149. The original was made for versions up to 123.
+- **Better star and student results.** Auto Stars counts the stars you get from achievements, and Auto Students takes the theory income research into account.
+- **Private and offline.** Auto Stars runs in your browser instead of sending your progress to another website.
+- **Easier on phones.** Copying and pasting works on iPhone, and there is always a text box to fall back on.
+- **Harder to lose track.** You can see which save is loaded and go back to the original.
+- **Fewer edited marks.** Auto Stars and Auto Students no longer mark your save as edited.
+- **Simpler code.** There is no build step, and the encryption code is readable instead of obfuscated.
+
 ## Before you start
 
 - **Back up your save.** Keep a copy of the original somewhere safe, such as a notes app. There is no warranty for broken or lost saves.
