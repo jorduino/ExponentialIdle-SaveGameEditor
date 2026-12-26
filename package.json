@@ -1,6 +1,6 @@
 {
 	"name": "exponentialidle-savegameeditor",
-	"version": "2.2.2",
+	"version": "2.2.3",
 	"private": true,
 	"description": "Save game editor for the Android and iOS game Exponential Idle",
 	"repository": "https://github.com/jorduino/ExponentialIdle-SaveGameEditor",
