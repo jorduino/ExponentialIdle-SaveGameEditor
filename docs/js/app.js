@@ -52,7 +52,9 @@ function closeToast(id) {
 
 function showToast(message, color = 'info') {
 	const id = ++lastToastId;
-	toasts.push({ id, message, color });
+	// A new message replaces the previous one, so that they don't cover the page. Warnings stay until they time out.
+	const kept = toasts.filter(toast => toast.color === 'warning' && toast.message !== message);
+	toasts.splice(0, toasts.length, ...kept, { id, message, color });
 	setTimeout(closeToast, 10_000, id);
 }
 
