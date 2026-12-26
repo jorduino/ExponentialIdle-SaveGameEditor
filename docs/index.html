@@ -1,1 +1,422 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Save game editor for the Android and iOS game Exponential Idle"><title>Exponential Idle - Save Game Editor</title><style>body,html{height:100%}body:before{content:"Loading...\00000a\00000aThis application requires a modern browser to function properly!";white-space:pre-wrap;font-size:32px;font-weight:700;text-align:center;background-color:#0f2537;color:#fff}body.loaded:before{content:none}:root{color-scheme:dark}</style><link rel="shortcut icon" href="favicon.ico"/><link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png"/><link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"/><link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png"/><link href="css/index-43274b95ad4d6370585d.css" rel="stylesheet"/></head><body><noscript>This application requires javascript to be enabled to function.</noscript><script defer="defer" src="js/runtime~index-12ef287eb4de616752cf.js"></script><script defer="defer" src="js/vendors-b90bfacf002e55233009.js"></script><script defer="defer" src="js/index-80266e0890505d6979f2.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="Save game editor for the Android and iOS game Exponential Idle">
+	<title>Exponential Idle - Save Game Editor</title>
+	<link rel="icon" href="favicon.ico" sizes="any">
+	<link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+	<link rel="stylesheet" href="vendor/bootstrap-superhero.css">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+	<noscript>This application requires JavaScript to function.</noscript>
+	<div id="app" class="d-flex flex-column min-vh-100">
+		<p class="h3 text-center m-5">Loading...<br><br>This application requires a modern browser to function properly!</p>
+	</div>
+
+	<!-- Icons from https://icons.getbootstrap.com, used through <icon name="..."> -->
+	<svg hidden>
+		<symbol id="exclamation-triangle" viewBox="0 0 16 16"> <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/> <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/> </symbol>
+		<symbol id="question-circle" viewBox="0 0 16 16"> <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/> <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/> </symbol>
+		<symbol id="clipboard" viewBox="0 0 16 16"> <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/> <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/> </symbol>
+		<symbol id="clipboard-plus" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7"/> <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/> <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/> </symbol>
+		<symbol id="save" viewBox="0 0 16 16"> <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1z"/> </symbol>
+		<symbol id="clock" viewBox="0 0 16 16"> <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/> <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/> </symbol>
+		<symbol id="star" viewBox="0 0 16 16"> <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/> </symbol>
+		<symbol id="stars" viewBox="0 0 16 16"> <path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/> </symbol>
+		<symbol id="currency-dollar" viewBox="0 0 16 16"> <path d="M4 10.781c.148 1.667 1.513 2.85 3.591 3.003V15h1.043v-1.216c2.27-.179 3.678-1.438 3.678-3.3 0-1.59-.947-2.51-2.956-3.028l-.722-.187V3.467c1.122.11 1.879.714 2.07 1.616h1.47c-.166-1.6-1.54-2.748-3.54-2.875V1H7.591v1.233c-1.939.23-3.27 1.472-3.27 3.156 0 1.454.966 2.483 2.661 2.917l.61.162v4.031c-1.149-.17-1.94-.8-2.131-1.718zm3.391-3.836c-1.043-.263-1.6-.825-1.6-1.616 0-.944.704-1.641 1.8-1.828v3.495l-.2-.05zm1.591 1.872c1.287.323 1.852.859 1.852 1.769 0 1.097-.826 1.828-2.2 1.939V8.73z"/> </symbol>
+		<symbol id="gift" viewBox="0 0 16 16"> <path d="M3 2.5a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0v.006c0 .07 0 .27-.038.494H15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 14.5V7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2.038A3 3 0 0 1 3 2.506zm1.068.5H7v-.5a1.5 1.5 0 1 0-3 0c0 .085.002.274.045.43zM9 3h2.932l.023-.07c.043-.156.045-.345.045-.43a1.5 1.5 0 0 0-3 0zM1 4v2h6V4zm8 0v2h6V4zm5 3H9v8h4.5a.5.5 0 0 0 .5-.5zm-7 8V7H2v7.5a.5.5 0 0 0 .5.5z"/> </symbol>
+		<symbol id="calculator" viewBox="0 0 16 16"> <path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/> <path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/> </symbol>
+		<symbol id="circle-half" viewBox="0 0 16 16"> <path d="M8 15A7 7 0 1 0 8 1zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16"/> </symbol>
+		<symbol id="trophy" viewBox="0 0 16 16"> <path d="M2.5.5A.5.5 0 0 1 3 0h10a.5.5 0 0 1 .5.5q0 .807-.034 1.536a3 3 0 1 1-1.133 5.89c-.79 1.865-1.878 2.777-2.833 3.011v2.173l1.425.356c.194.048.377.135.537.255L13.3 15.1a.5.5 0 0 1-.3.9H3a.5.5 0 0 1-.3-.9l1.838-1.379c.16-.12.343-.207.537-.255L6.5 13.11v-2.173c-.955-.234-2.043-1.146-2.833-3.012a3 3 0 1 1-1.132-5.89A33 33 0 0 1 2.5.5m.099 2.54a2 2 0 0 0 .72 3.935c-.333-1.05-.588-2.346-.72-3.935m10.083 3.935a2 2 0 0 0 .72-3.935c-.133 1.59-.388 2.885-.72 3.935M3.504 1q.01.775.056 1.469c.13 2.028.457 3.546.87 4.667C5.294 9.48 6.484 10 7 10a.5.5 0 0 1 .5.5v2.61a1 1 0 0 1-.757.97l-1.426.356a.5.5 0 0 0-.179.085L4.5 15h7l-.638-.479a.5.5 0 0 0-.18-.085l-1.425-.356a1 1 0 0 1-.757-.97V10.5A.5.5 0 0 1 9 10c.516 0 1.706-.52 2.57-2.864.413-1.12.74-2.64.87-4.667q.045-.694.056-1.469z"/> </symbol>
+		<symbol id="exclamation-octagon-fill" viewBox="0 0 16 16"> <path d="M11.46.146A.5.5 0 0 0 11.107 0H4.893a.5.5 0 0 0-.353.146L.146 4.54A.5.5 0 0 0 0 4.893v6.214a.5.5 0 0 0 .146.353l4.394 4.394a.5.5 0 0 0 .353.146h6.214a.5.5 0 0 0 .353-.146l4.394-4.394a.5.5 0 0 0 .146-.353V4.893a.5.5 0 0 0-.146-.353zM8 4c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995A.905.905 0 0 1 8 4m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/> </symbol>
+		<symbol id="plus-lg" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/> </symbol>
+		<symbol id="x-lg" viewBox="0 0 16 16"> <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/> </symbol>
+		<symbol id="translate" viewBox="0 0 16 16"> <path d="M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286zm1.634-.736L5.5 3.956h-.049l-.679 2.022z"/> <path d="M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm7.138 9.995q.289.451.63.846c-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.93 1.472.133-.254.414-.673.629-.89-1.125-.253-2.057-.694-2.82-1.284.681-.747 1.222-1.651 1.621-2.757H14V8h-3v1.047h.765c-.318.844-.74 1.546-1.272 2.13a6 6 0 0 1-.415-.492 2 2 0 0 1-.94.31"/> </symbol>
+		<symbol id="arrows-collapse" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 0 1h-13A.5.5 0 0 1 1 8m7-8a.5.5 0 0 1 .5.5v3.793l1.146-1.147a.5.5 0 0 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 1 1 .708-.708L7.5 4.293V.5A.5.5 0 0 1 8 0m-.5 11.707-1.146 1.147a.5.5 0 0 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 11.707V15.5a.5.5 0 0 1-1 0z"/> </symbol>
+		<symbol id="arrows-expand" viewBox="0 0 16 16"> <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 0 1h-13A.5.5 0 0 1 1 8M7.646.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 1.707V5.5a.5.5 0 0 1-1 0V1.707L6.354 2.854a.5.5 0 1 1-.708-.708zM8 10a.5.5 0 0 1 .5.5v3.793l1.146-1.147a.5.5 0 0 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 0 1 .708-.708L7.5 14.293V10.5A.5.5 0 0 1 8 10"/> </symbol>
+		<symbol id="gear" viewBox="0 0 16 16"> <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/> <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/> </symbol>
+	</svg>
+
+	<!-- Page layout -->
+	<script type="text/x-template" id="app-template">
+		<nav class="navbar navbar-expand-md bg-dark mb-4" data-bs-theme="dark">
+			<div class="container">
+				<span class="navbar-brand mb-0 h1">Exponential Idle<br>Save Game Editor v{{ version }}</span>
+				<button class="navbar-toggler" type="button" aria-label="Menu" @click="menuOpen = !menuOpen"><span class="navbar-toggler-icon"></span></button>
+				<div class="collapse navbar-collapse mt-3 mt-md-0" :class="{ show: menuOpen }">
+					<div class="navbar-nav ms-auto" @click="menuOpen = false">
+						<a class="nav-link" :class="{ active: page === 'editor-page' }" href="#/">{{ t('ImpExpPopupTitle') }}</a>
+						<a class="nav-link" :class="{ active: page === 'acknowledgments-page' }" href="#/acknowledgments">{{ t('InstructionsSectionTitle16') }}</a>
+						<a class="nav-link" :class="{ active: page === 'faq-page' }" href="#/faq">FAQ</a>
+						<a class="nav-link" href="https://github.com/jorduino/ExponentialIdle-SaveGameEditor" target="_blank" rel="noopener">Source Code</a>
+					</div>
+				</div>
+			</div>
+		</nav>
+
+		<main class="container flex-grow-1">
+			<keep-alive><component :is="page"></component></keep-alive>
+		</main>
+
+		<footer class="mt-5 py-3 bg-dark">
+			<div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+				<div class="input-group w-auto">
+					<label class="input-group-text" for="language"><icon name="translate"></icon></label>
+					<select class="form-select bg-dark text-white" id="language" v-model="i18n.language">
+						<option v-for="(texts, code) in TRANSLATIONS" :value="code">{{ texts.Language }}</option>
+					</select>
+				</div>
+				<div class="text-center">
+					This website is not affiliated with the game developer.<br>
+					Your save stays in your browser. Auto Stars sends only your f(t), star count and supremacy level to tio.run.
+				</div>
+			</div>
+		</footer>
+
+		<div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite">
+			<div v-for="toast of toasts" :key="toast.id" class="toast show d-flex align-items-center px-3 text-white" :class="'bg-' + toast.color">
+				<div class="toast-body flex-grow-1">{{ toast.message }}</div>
+				<button type="button" class="btn-close btn-close-white" aria-label="Close" @click="closeToast(toast.id)"></button>
+			</div>
+		</div>
+	</script>
+
+	<!-- A card that opens when its header is clicked. The content is created the first time it opens. -->
+	<script type="text/x-template" id="card-template">
+		<div class="card bg-dark text-white mb-3">
+			<div class="card-header toggle d-flex justify-content-between align-items-center" @click="toggle">
+				<h5 class="m-0"><slot name="title"></slot></h5>
+				<button type="button" class="btn btn-outline-light text-white" :aria-expanded="open" aria-label="Show or hide">
+					<icon :name="open ? 'arrows-collapse' : 'arrows-expand'"></icon>
+				</button>
+			</div>
+			<div v-if="opened" v-show="open" class="card-body"><slot></slot></div>
+		</div>
+	</script>
+
+	<!-- Edits any value of a save. Picks the input based on the type of the value. -->
+	<script type="text/x-template" id="value-input-template">
+		<div v-if="kind === 'object'">
+			<value-input v-for="(child, key) in value" :key="key" :text="childText(child)" @update:text="setChild(key, $event)">
+				<template #label><slot name="label"></slot> &gt; {{ key }}</template>
+			</value-input>
+			<div v-if="!Object.keys(value).length" class="mb-1 py-2"><slot name="label"></slot> <em class="text-white-50">(empty)</em></div>
+		</div>
+
+		<div v-else-if="kind === 'array'" class="mb-1">
+			<div>
+				<slot name="label"></slot>
+				<button type="button" class="btn btn-sm btn-link text-success" aria-label="Add" @click="addItem"><icon name="plus-lg"></icon></button>
+			</div>
+			<div class="ms-4">
+				<value-input v-for="(item, i) in value" :key="i" :text="childText(item)" @update:text="setChild(i, $event)">
+					<template #label>#{{ i + 1 }}</template>
+					<template #help>
+						<button type="button" class="btn btn-link text-danger" aria-label="Remove" @click="removeItem(i)"><icon name="x-lg"></icon></button>
+					</template>
+				</value-input>
+			</div>
+		</div>
+
+		<div v-else class="row g-3 align-items-center mb-1">
+			<div v-if="$slots.label" class="col-auto"><label :for="id" class="col-form-label"><slot name="label"></slot></label></div>
+			<div v-if="kind === 'boolean'" class="col-auto">
+				<div class="form-check form-switch">
+					<input class="form-check-input" type="checkbox" :id="id" :checked="value" @change="emitValue($event.target.checked)">
+				</div>
+			</div>
+			<div v-else-if="kind === 'null'" class="col-auto"><em class="text-white-50">(empty)</em></div>
+			<div v-else class="col-auto flex-grow-1">
+				<input class="form-control bg-dark text-white" :class="{ 'is-invalid': invalid }" :id="id"
+					:type="kind === 'date' ? 'datetime-local' : 'text'" :step="kind === 'date' ? 0.001 : null"
+					autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+					v-model="draft" @change="commit">
+			</div>
+			<div v-if="$slots.help || kind === 'date'" class="col-auto"><span class="form-text"><slot name="help"></slot><template v-if="kind === 'date'"> (UTC)</template></span></div>
+		</div>
+	</script>
+
+	<script type="text/x-template" id="theory-card-template">
+		<card>
+			<template #title>#{{ id + 1 }}. {{ name }}</template>
+			<value-input :text="JSON.stringify(isTheoryUnlocked(theory))" @update:text="setSection('L', $event === 'true' ? '1' : '0')">
+				<template #label>{{ t('UpgradeXiUpDesc1', name) }}</template>
+			</value-input>
+			<value-input v-for="([amount], i) in theoryList(theory, 'C')" :text="bigText(amount)" @update:text="setItem('C', i, 0, bigFromText($event))">
+				<template #label>{{ t('InstructionsSectionTitle23') }} #{{ i + 1 }}</template>
+			</value-input>
+			<template v-for="list of lists">
+				<value-input v-for="(item, i) in theoryList(theory, list.id)" :text="item[1]" @update:text="setItem(list.id, i, 1, $event)">
+					<template #label>{{ list.label }} #{{ i + 1 }}</template>
+				</value-input>
+			</template>
+			<value-input :text="theorySection(theory, 'M')" @update:text="setSection('M', $event)">
+				<template #label>{{ t('PublicationPopupMilestones') }}</template>
+			</value-input>
+			<value-input :text="bigText(theorySection(theory, 'B'))" @update:text="setSection('B', bigFromText($event))">
+				<template #label>{{ t('MathExpPrevValueOf', t('PublicationPopupPublish')) }}</template>
+			</value-input>
+			<value-input :text="JSON.stringify(theorySection(theory, 'S') ?? '')" @update:text="setSection('S', JSON.parse($event))">
+				<template #label>{{ t('SettingsPopupTitle') }}</template>
+			</value-input>
+		</card>
+	</script>
+
+	<script type="text/x-template" id="editor-page-template">
+		<div class="alert alert-dark p-2 small"><icon name="exclamation-triangle" class="text-danger mx-2"></icon>
+			This editor requires that you have purchased either the <kbd>{{ t('RewardsPopupPermTitle') }}</kbd> or one of the <kbd>{{ t('DonateTitle') }}</kbd> options.
+			<strong>Support the game developer!</strong></div>
+		<div class="alert alert-dark p-2 small"><icon name="exclamation-triangle" class="text-danger mx-2"></icon>
+			Using this editor may prevent you from participating in the {{ t('InstructionsSectionTitle15') }}.</div>
+		<div class="alert alert-dark p-2 small"><icon name="exclamation-triangle" class="text-warning mx-2"></icon>
+			There is <strong><u>NO</u></strong> warranty or support for any broken or missing save games as a result of using this app.
+			<strong>Back up your original save game somewhere else!</strong></div>
+
+		<label for="savegame-input">{{ t('ImpExpPopupImpClip') }}</label>
+		<button type="button" class="btn btn-link text-info" aria-label="Help" @click="showImportHelp = !showImportHelp"><icon name="question-circle"></icon></button>
+		<div v-if="showImportHelp" class="alert alert-dark p-3">
+			{{ t('SettingsPopupInstrB') }}
+			<ol class="mb-0">
+				<li>{{ t('SettingsPopupTitle') }} (<icon name="gear"></icon>)</li>
+				<li>{{ t('ImpExpPopupTitle') }}</li>
+				<li>{{ t('ImpExpPopupExpClip') }}</li>
+			</ol>
+		</div>
+		<textarea class="form-control bg-dark text-white" id="savegame-input" ref="input" :rows="save ? 3 : 6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+			v-model="encoded" @input="load" @click="$event.target.select()"></textarea>
+		<div class="btn-group mb-4 d-flex">
+			<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="paste"><icon name="clipboard"></icon> Paste</button>
+			<button v-if="save" type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="store"><icon name="save"></icon> Save</button>
+			<button v-if="save" type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="copy(encoded)"><icon name="clipboard-plus"></icon> Copy</button>
+		</div>
+
+		<div class="card bg-dark text-white mb-3">
+			<div class="card-header">
+				Quick Actions
+				<button type="button" class="btn btn-link text-info p-0 ms-2" aria-label="Help" @click="showQuickHelp = !showQuickHelp"><icon name="question-circle"></icon></button>
+				<div v-if="showQuickHelp" class="mt-2">
+					Quick Actions will automatically:
+					<ol>
+						<li>Load your save from the clipboard</li>
+						<li>Apply the action</li>
+						<li>Copy the changed save back to the clipboard</li>
+					</ol>
+					<strong>Make sure to keep a copy of your save somewhere, just in case!</strong>
+				</div>
+			</div>
+			<div class="card-body btn-group d-flex p-0">
+				<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" :disabled="busy" @click="quickAction(addOfflineWeek)">+1 Offline Week</button>
+				<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" :disabled="busy" @click="quickAction(optimizeStars)">Auto Stars</button>
+				<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" :disabled="busy" @click="quickAction(optimizeStudents)">Auto Students</button>
+			</div>
+			<!-- iPhones only allow copying right after a tap, so a slow action may need a second one. -->
+			<div v-if="uncopied" class="card-footer p-3">
+				<button type="button" class="btn btn-primary btn-lg w-100" @click="copy(uncopied)"><icon name="clipboard-plus"></icon> Copy changed save</button>
+			</div>
+		</div>
+
+		<form v-if="save" ref="form" @submit.prevent>
+			<hr>
+			<card>
+				<template #title><icon name="clock"></icon> {{ t('AchievementTitle59') }}</template>
+				<field name="SessionSessionClosedTimeUtc" :label="t('StatsPopupStatTimeOnline')" :help="t('ImportPopupImportOffProgTitle')"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="star"></icon> {{ t('StarPopupTitle') }}</template>
+				<value-input :text="String(unlockedVariables)" @update:text="setUnlockedVariables(Number($event))">
+					<template #label>{{ t('StarBonusVarTitle1', VARIABLE_SYMBOLS[Math.min(unlockedVariables + 4, 19)]) }}</template>
+					<template #help>{{ t('StarBonusVarDesc') }}</template>
+				</value-input>
+				<field v-for="bonus of STAR_BONUSES" :name="bonus.key" :label="t(bonus.text + 'Title', bonus.titleArg)" :help="t(bonus.text + 'Desc') + (bonus.help ?? '')"
+					@change="setValue(save, 'StarBonusLevel' + bonus.id, bonus.level($event))"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="star"></icon> {{ t('TheoryPanelPermanent') }} {{ t('InstructionsSectionTitle18') }}</template>
+				<button type="button" class="btn btn-primary btn-lg w-100 mb-3" :disabled="busy" @click="editorAction(optimizeStars)">Optimize {{ t('AchievementCatStars') }}</button>
+				<div class="alert alert-dark p-2 small"><icon name="exclamation-triangle" class="text-warning mx-2"></icon>
+					Changing the below values does not automatically update the amount of used stars. Use the <kbd>Optimize {{ t('AchievementCatStars') }}</kbd> button above instead.</div>
+				<field v-for="{ key, id } of numberedKeys(save, 'VariableFreeLevel').slice(1)" :key="key" :name="key" :label="t('StarBonusPermLevelTitle', VARIABLE_SYMBOLS[id])"
+					:help="t('StarBonusPermLevelDesc', VARIABLE_SYMBOLS[id])" @change="setValue(save, 'StarBonusLevel' + (4000 + id), $event)"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="currency-dollar"></icon> {{ t('StudentsName') }}</template>
+				<button type="button" class="btn btn-primary btn-lg w-100 mb-3" :disabled="busy" @click="editorAction(optimizeStudents)">Optimize {{ t('StudentsName') }}</button>
+				<div class="alert alert-dark p-2 small"><icon name="exclamation-triangle" class="text-warning mx-2"></icon>
+					Changing the below values does not automatically update the amount of used students. Use the <kbd>Optimize {{ t('StudentsName') }}</kbd> button above instead.</div>
+				<field v-for="n of 6" :name="'ResearchBoughtLevel' + (n - 1)" :label="'φ' + '₁₂₃₄₅₆'[n - 1]"></field>
+				<field name="ResearchBoughtLevel101" :label="t('TheoryUpgrade12', '↑', 'φ', '0.1')"></field>
+				<field name="ResearchBoughtLevel103" :label="t('ResearchTheoryMultiplierTitle', '⨉', 'σt')"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="gift"></icon> {{ t('AchievementCatMinigames') }}</template>
+				<field name="MinigamesFifteenAvailable" :label="t('UpgradeXiUpDesc1', t('Minigame1'))" :help="t('Minigame3')"></field>
+				<field name="MinigamesTorusAvailable" :label="t('UpgradeXiUpDesc1', t('Minigame2'))" :help="t('Minigame4')"></field>
+				<field name="MinigamesArrowAvailable" :label="t('UpgradeXiUpDesc1', t('MinigameArrowGameTitle'))" :help="t('MinigameArrowGameDescription')"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="calculator"></icon> {{ t('MathExpFunction') }}</template>
+				<field name="TimeDelta" label="dt"></field>
+				<field name="TimeDeltaMultiplier" :label="t('TheoryUpgrade10DescB', 'dt', '')"></field>
+				<field name="TimeValue" label="t"></field>
+				<field name="FunctionValue" label="f(t)"></field>
+				<field name="FunctionB" label="b"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="currency-dollar"></icon> {{ t('InstructionsSectionTitle23') }}</template>
+				<field name="PrestigeCurrencyPrestige" label="μ"></field>
+				<field name="PrestigeCurrencySupremacy" label="ψ"></field>
+				<field name="StudentsAmount" label="σ"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="circle-half"></icon> {{ t('TheoryPopupTitle') }}</template>
+				<theory-card v-for="{ key, id } of numberedKeys(save, 'Theory')" :key="key" :id="id" :theory="getValue(save, key)" @update:theory="setTheory(key, $event)"></theory-card>
+			</card>
+
+			<card>
+				<template #title><icon name="stars"></icon> {{ t('AchievementCatStars') }}</template>
+				<field name="StarsTapAmount2" :label="t('StatsPopupStatTapStars')"></field>
+				<field name="StarsTickAmount2" :label="t('StatsPopupStatTickStars')"></field>
+				<field name="StarsMinigameAmount2" :label="t('StatsPopupStatGameStars')"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="trophy"></icon> {{ t('AchievementPage1') }}</template>
+				<field v-for="{ key, id } of numberedKeys(save, 'AchievementUnlocked')" :key="key" :name="key" :label="achievementText('Title', id) || 'Achievement ' + id" :help="achievementText('Desc', id)"></field>
+			</card>
+
+			<card>
+				<template #title><icon name="exclamation-octagon-fill" class="text-danger"></icon> Raw Data</template>
+				<card v-for="[group, keys] of groupKeys(Object.keys(save))" :key="group">
+					<template #title>{{ keyToWords(group) }}</template>
+					<field v-for="key of keys" :key="key" :name="key" :label="keyToWords(key === group ? key : key.slice(group.length))"></field>
+				</card>
+			</card>
+		</form>
+	</script>
+
+	<script type="text/x-template" id="faq-page-template">
+			<card>
+				<template #title>Why did you create this?</template>
+				I was curious how the game worked internally. So I decided to make this app a by-product of that information.
+			</card>
+			<card>
+				<template #title>Why do you require an in-game purchase to use this app?</template>
+				Initially, I didn't have this in place. However, I realized that this app can give you the advantages of one of the in-game purchases (Permanent Ad Reward). This means the app could lessen the game creator's monetary support. So, I either had to kill this project or implement the purchase requirement.
+			</card>
+			<card>
+				<template #title>How are the save games encrypted?</template>
+				The game compresses the save with gzip and encrypts it with DES. The code that reads and writes it is in <kbd>docs/js/crypto.js</kbd>. It used to be obfuscated, but it no longer is.
+			</card>
+			<card>
+				<template #title>Why does this app potentially disallow me from participating in the leaderboard?</template>
+				The Exponential Idle game developer requested that a flag be set on exported save games so that the leaderboard could remain reputable. This editor sets it on every save it exports, whatever was changed.
+			</card>
+			<card>
+				<template #title>Why did you make this open-source at all?</template>
+				It is my deepest hope that someone can use any or all of this code to learn something new.
+			</card>
+			<card>
+				<template #title>Where did the translations come from?</template>
+				The game has a beautiful language mechanism and a fantastic team of translators. Where possible, I tried to use game keywords so that this app could be automatically translated, even at a small cost of clarity.
+			</card>
+			<card>
+				<template #title>I am the author of one of the translations. Unfortunately, I do not want you to use my work. Can you remove it?</template>
+				Send a pull request with the <kbd>docs/js/translations.js</kbd> file edited and proof that you are its author to remove your work.
+			</card>
+			<card>
+				<template #title>If I load and export a save without changing anything, the save data string changes. Why?</template>
+				Your data stays the same, but the save is marked as edited and is compressed again, which changes the text.
+			</card>
+			<card>
+				<template #title>The app doesn't work!</template>
+				Make an issue in this app's Github repo following the proper issue guidelines.
+			</card>
+			<card>
+				<template #title>The app corrupted my save!</template>
+				As noted on the main page, this app is not responsible for any broken save. Therefore, make a backup of your save first.
+			</card>
+			<card>
+				<template #title>The app froze my phone!</template>
+				This can happen if the game attempts to load an invalid save. If this happens, please make an issue in this app's Github repo and include what you changed.
+			</card>
+			<card>
+				<template #title>What are some practical, non-cheaty things you can do?</template>
+				<ul><li>Automatically update your permanent star levels and students without having to enter each value into the game manually.</li><li>Recover your game if you lost it and don't want to start over.</li><li>See more accurate numbers that get truncated in game for space saving reasons.</li><li>Edit long auto-prestige and auto-supremacy formulas easier.</li><li>Test different game play methods quickly to find optimal speed running strategies.</li></ul>
+			</card>
+			<card>
+				<template #title>What are some practical, kinda-cheaty things you can do?</template>
+				<ul><li>Change the current in-game time to speed through offline progress (maximum 1 week at a time).</li><li>Change the automation rate to be much faster than what the star bonus reward gives you. Careful, you might lag your game!</li><li>Unlock the minigames early because you fucking love minigames.</li><li>Unlock auto-buy for Theories you haven't even unlocked yet; skip the initial grind!</li><li>Change the default acceleration rate to act like you're always holding the acceleration button.</li></ul>
+			</card>
+			<card>
+				<template #title>What's the Raw Data section?</template>
+				This is all the data from the save game in its <em>(mostly)</em> raw form. Editing values in other sections will update the Raw Data section as well, sometimes in multiple places. Be careful editing directly in this area as there are fewer checks for invalid inputs.
+			</card>
+			<card>
+				<template #title>I changed some things, but they didn't affect the game at all. What things can you not do?</template>
+				Some of the items require something to be changed in multiple places in <kbd>Raw Data</kbd>. If you're directly editing in <kbd>Raw Data</kbd> you may need to edit things in multiple places.<br /><br />There are also some things in the save game that the game will not load when doing an import from paste:<ul><li>Any of the items in <kbd>Raw Data > Option</kbd></li><li>Any of the items in <kbd>Raw Data > Rewards</kbd></li><li>Any of the items in <kbd>Raw Data > Session</kbd> that relate to purchases or asks.</li><li><kbd>Raw Data > Session > HasGoneBackwardInTime</kbd></li><li>Any of the items in <kbd>Raw Data > Statistics</kbd> that relate to installation time.</li></ul>
+			</card>
+			<card>
+				<template #title>What about other games?</template>
+				If the game works similarly (import/export of save games), and the game is interesting, send me an email.
+			</card>
+	</script>
+
+	<script type="text/x-template" id="acknowledgments-page-template">
+		<div class="card mb-3">
+			<h4 class="card-header text-white bg-primary">{{ t('InstructionsSectionTitle16') }}</h4>
+			<div class="card-body">
+				<h5>Exponential Idle game by <kbd>Gilles-Philippe Paillé @ Conic Games</kbd></h5>
+				<ul>
+					<li><a href="https://conicgames.github.io/exponentialidle/index.html">Download and play the game</a></li>
+					<li><a href="https://www.reddit.com/r/ExponentialIdle">Reddit community</a></li>
+					<li><a href="https://discord.gg/S9UheTC">Discord community</a></li>
+				</ul>
+				<h5>Original save game editor by <kbd>UnknownCollections</kbd></h5>
+				<ul><li><a href="https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor">Code</a></li></ul>
+				<h5>Permanent level star optimizer by <kbd>Eaux Tacous#1021</kbd></h5>
+				<ul>
+					<li><a href="https://conicgames.github.io/exponentialidle/stars.html">Another implementation</a></li>
+					<li><a href="https://github.com/1ekf/ExidleStars">Code</a> (<a href="https://github.com/1ekf/ExidleStars/blob/main/LICENSE">license</a>)</li>
+				</ul>
+				<h5>Referenced the student optimizer by <kbd>Niedzielan</kbd></h5>
+				<ul>
+					<li><a href="https://conicgames.github.io/exponentialidle/students.html">Another implementation</a></li>
+					<li><a href="https://github.com/Niedzielan/ExponentialIdleStudentOptimiser">Code</a> (<a href="https://github.com/Niedzielan/ExponentialIdleStudentOptimiser/blob/main/LICENSE">license</a>)</li>
+				</ul>
+				<h5>Open source software (MIT license)</h5>
+				<ul>
+					<li><a href="https://vuejs.org">Vue</a>, <a href="https://getbootstrap.com">Bootstrap</a>, <a href="https://icons.getbootstrap.com">Bootstrap Icons</a>, <a href="https://bootswatch.com">Bootswatch</a></li>
+				</ul>
+				<p>Favicon made by <a href="https://www.freepik.com">Freepik</a> from <a href="https://www.flaticon.com/">www.flaticon.com</a></p>
+				<h5 class="mb-0">Use the donate features in-game to support the game developer!</h5>
+			</div>
+		</div>
+		<div class="card">
+			<h4 class="card-header text-white bg-primary">{{ t('InstructionsSectionDesc16a') }}</h4>
+			<ul class="card-body columns list-unstyled mb-0">
+				<li v-for="texts of TRANSLATIONS"><strong><u>{{ texts.Language }}</u></strong>
+					<ul><li v-for="name of texts.Translators.split(',')">{{ name.trim() }}</li></ul>
+				</li>
+			</ul>
+		</div>
+	</script>
+
+	<!-- Plain scripts rather than modules, so that the page also works when opened from a folder. -->
+	<script src="vendor/vue.js"></script>
+	<script src="js/translations.js"></script>
+	<script src="js/crypto.js"></script>
+	<script src="js/save.js"></script>
+	<script src="js/optimizers.js"></script>
+	<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+const VERSION = '2.0.0';
+const { createApp, reactive, watch } = Vue;
+
+const VARIABLE_SYMBOLS = ['x', 'y', 'z', 's', 'u', 'v', 'w', 'α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'ν', 'ξ'];
+
+const onOff = enabled => (enabled ? 1 : 0);
+// Each of these settings has a matching star bonus level that has to change with it.
+const STAR_BONUSES = [
+	{ key: 'AutomationBuyAllButton', text: 'StarBonusBuyAll', id: 2000, level: onOff },
+	{ key: 'AutomationVariablesEnable', text: 'StarBonusAutoVar', id: 2001, level: onOff },
+	{ key: 'AutomationUpgradesEnable', text: 'StarBonusAutoUp', id: 2002, level: onOff },
+	{ key: 'AutomationPrestigeEnable', text: 'StarBonusAutoPrest', id: 2003, level: onOff },
+	{ key: 'AutomationSupremacyEnable', text: 'StarBonusAutoSup', id: 2005, level: onOff },
+	{
+		key: 'AutomationRate', text: 'StarBonusAutoRate', titleArg: '2x', id: 2004, help: '. Length of time in milliseconds between upgrades.',
+		level: ms => (ms <= 625 ? 3 : ms <= 1250 ? 2 : ms <= 2500 ? 1 : 0),
+	},
+	{ key: 'TimeAccelerationEnabled', text: 'StarBonusAccButton', id: 3000, level: onOff },
+];
+
+const THEORY_NAMES = [
+	'RecurrenceRelations', 'DifferentialCalculus', 'LinearAlgebra', 'Polynomials', 'LogisticFunction',
+	'IntegralCalculus', 'NumericalMethods', 'ChaosTheory', 'ConvergenceTest',
+];
+
+/* ---------- Translations ---------- */
+
+function defaultLanguage() {
+	const wanted = [localStorage.getItem('lang'), ...navigator.languages.flatMap(lang => [lang, lang.toLowerCase(), lang.split('-')[0]])];
+	return wanted.find(lang => Object.hasOwn(TRANSLATIONS, lang ?? '')) ?? 'en';
+}
+
+const i18n = reactive({ language: defaultLanguage() });
+watch(() => i18n.language, language => localStorage.setItem('lang', language));
+
+const findText = key => TRANSLATIONS[i18n.language][key] ?? TRANSLATIONS.en[key];
+
+/** Returns a translated text, with {0}, {1}... replaced by the arguments. */
+function t(key, ...args) {
+	return (findText(key) ?? key).replace(/{(\d+).*?}/g, (match, i) => args[i] ?? match);
+}
+
+/* ---------- Messages ---------- */
+
+const toasts = reactive([]);
+let lastToastId = 0;
+
+function closeToast(id) {
+	const index = toasts.findIndex(toast => toast.id === id);
+	if (index >= 0) toasts.splice(index, 1);
+}
+
+function showToast(message, color = 'info') {
+	const id = ++lastToastId;
+	toasts.push({ id, message, color });
+	setTimeout(closeToast, 10_000, id);
+}
+
+function showError(error) {
+	console.error(error);
+	showToast(error instanceof UserError ? error.message : `Something went wrong: ${error.message}`, 'danger');
+}
+
+/* ---------- Clipboard ----------
+ * Just try it and handle the failure. Asking for permission first fails on iPhones, which don't know that question.
+ */
+
+async function readClipboard() {
+	let text;
+	try {
+		text = await navigator.clipboard.readText();
+	} catch (e) {
+		console.debug(e);
+		throw new UserError('Your browser did not allow reading the clipboard. Paste your save into the text box instead.');
+	}
+	if (!text.trim()) throw new UserError('No save data found in clipboard');
+	return text;
+}
+
+async function writeClipboard(text) {
+	try {
+		await navigator.clipboard.writeText(text);
+		return true;
+	} catch (e) {
+		console.debug(e);
+		return false;
+	}
+}
+
+/* ---------- Components ---------- */
+
+const app = createApp({
+	template: '#app-template',
+	data: () => ({ version: VERSION, i18n, toasts, menuOpen: false, page: '' }),
+	created() {
+		const showPage = () => {
+			this.page = { '#/faq': 'faq-page', '#/acknowledgments': 'acknowledgments-page' }[location.hash] ?? 'editor-page';
+		};
+		showPage();
+		addEventListener('hashchange', showPage);
+	},
+	methods: { closeToast },
+});
+
+app.component('icon', {
+	props: { name: String },
+	template: '<svg class="icon" aria-hidden="true"><use :href="\'#\' + name"></use></svg>',
+});
+
+app.component('card', {
+	template: '#card-template',
+	data: () => ({ open: false, opened: false }),
+	methods: {
+		toggle() {
+			this.open = !this.open;
+			this.opened = true;
+		},
+	},
+});
+
+let lastInputId = 0;
+
+app.component('value-input', {
+	template: '#value-input-template',
+	props: { text: String }, // JSON text
+	emits: ['update:text'],
+	data: () => ({ id: `input-${++lastInputId}`, draft: '', invalid: false }),
+	computed: {
+		description() { return describeValue(this.text); },
+		kind() { return this.description.kind; },
+		value() { return this.description.value; },
+	},
+	watch: {
+		text: { immediate: true, handler() { this.resetDraft(); } },
+	},
+	methods: {
+		childText,
+		resetDraft() {
+			this.invalid = false;
+			if (this.kind === 'big') this.draft = formatBig(this.value);
+			else if (this.kind === 'date') this.draft = new Date(this.value).toISOString().slice(0, -1);
+			else this.draft = String(this.value);
+		},
+		parseDraft() {
+			const draft = this.draft.trim();
+			if (this.kind === 'string') return draft;
+			if (!draft) return null;
+			if (this.kind === 'big') return parseBig(draft);
+			const value = this.kind === 'date' ? new Date(`${draft}Z`) : Number(draft);
+			return Number.isFinite(value.valueOf()) ? value : null;
+		},
+		commit() {
+			const value = this.parseDraft();
+			this.invalid = value === null;
+			if (this.invalid) return;
+			this.emitValue(value);
+			this.$nextTick(this.resetDraft); // show the value the way it was understood
+		},
+		emitValue(value) { this.$emit('update:text', JSON.stringify(value)); },
+		setChild(key, text) {
+			const copy = Array.isArray(this.value) ? [...this.value] : { ...this.value };
+			copy[key] = childFromText(copy[key], text);
+			this.emitValue(copy);
+		},
+		addItem() {
+			const last = this.value.at(-1);
+			this.emitValue([...this.value, last ?? '']);
+		},
+		removeItem(index) { this.emitValue(this.value.filter((_, i) => i !== index)); },
+	},
+});
+
+/** A value-input for one key of the loaded save. */
+app.component('field', {
+	inject: ['editor'],
+	props: { name: String, label: String, help: String },
+	emits: ['change'],
+	template: `
+		<value-input v-if="editor.save[name] !== undefined" :text="editor.save[name]" @update:text="update">
+			<template #label>{{ label }}</template>
+			<template v-if="help" #help>{{ help }}</template>
+		</value-input>`,
+	methods: {
+		update(text) {
+			this.editor.save[this.name] = text;
+			this.$emit('change', JSON.parse(text));
+		},
+	},
+});
+
+app.component('theory-card', {
+	template: '#theory-card-template',
+	props: { id: Number, theory: String },
+	emits: ['update:theory'],
+	computed: {
+		name() {
+			const name = THEORY_NAMES[this.id];
+			return name ? t(`Theory${name}Name`) : t('StudentsResearchTheoriesTitle', this.id + 1);
+		},
+		lists() {
+			const upgrades = t('MainPageUpgrades');
+			return [
+				{ id: 'U', label: upgrades },
+				{ id: 'P', label: `${t('TheoryPanelPermanent')} ${upgrades}` },
+				{ id: 'I', label: `${t('PublicationPopupMilestones')} ${upgrades}` },
+			];
+		},
+	},
+	methods: {
+		theoryList, theorySection, isTheoryUnlocked,
+		bigText: text => JSON.stringify(parseBig(text ?? '0') ?? makeBig(0, 0, 0)),
+		bigFromText: text => formatBig(JSON.parse(text), 3),
+		setSection(id, data) { this.$emit('update:theory', withTheorySection(this.theory, id, data)); },
+		setItem(id, index, field, value) { this.$emit('update:theory', withTheoryListItem(this.theory, id, index, field, value)); },
+	},
+});
+
+app.component('editor-page', {
+	template: '#editor-page-template',
+	provide() { return { editor: this }; },
+	data: () => ({
+		encoded: '', // the text in the box
+		save: null, // the loaded save, see save.js
+		busy: false,
+		uncopied: '', // the result of a quick action that could not be copied automatically
+		showImportHelp: false,
+		showQuickHelp: false,
+	}),
+	computed: {
+		unlockedVariables() { return unlockableVariables(this.save).filter(({ key }) => getValue(this.save, key)).length; },
+	},
+	methods: {
+		addOfflineWeek, optimizeStars, optimizeStudents, getValue, setValue, numberedKeys, groupKeys, keyToWords,
+		achievementText: (type, id) => findText(`Achievement${type}${id}`) ?? '',
+
+		async load() {
+			const encoded = this.encoded;
+			if (!encoded.trim()) {
+				this.save = null;
+				return false;
+			}
+			try {
+				const save = await loadSave(encoded);
+				if (encoded !== this.encoded) return false; // the text changed while loading
+				this.save = null; // start with fresh inputs
+				await this.$nextTick();
+				this.save = save;
+				this.warnAboutVersion(save);
+				return true;
+			} catch (e) {
+				if (encoded !== this.encoded) return false;
+				this.save = null;
+				this.encoded = '';
+				showError(e);
+				return false;
+			}
+		},
+		warnAboutVersion(save) {
+			const version = getValue(save, 'SaveVersion');
+			if (!KNOWN_SAVE_VERSIONS.includes(version)) {
+				showToast(`Save version ${version} has not been tested with this editor. Keep a backup of your save!`, 'warning');
+			}
+		},
+		async paste() {
+			try {
+				this.encoded = await readClipboard();
+				if (await this.load()) showToast('Save game loaded from clipboard.');
+			} catch (e) {
+				this.$refs.input.focus();
+				showError(e);
+			}
+		},
+		async store() {
+			if (this.$refs.form.querySelector('.is-invalid')) {
+				showToast('One or more inputs are not valid and have been marked.', 'danger');
+				return;
+			}
+			this.encoded = await exportSave(this.save);
+			showToast('Changes saved. Copy the text and import it in the game.');
+		},
+		async copy(text) {
+			if (await writeClipboard(text)) {
+				if (text === this.uncopied) this.uncopied = '';
+				showToast('Save game copied to clipboard.');
+			} else {
+				this.encoded = text;
+				await this.$nextTick();
+				this.$refs.input.select();
+				showToast('Your browser did not allow copying. Copy the selected text instead.', 'danger');
+			}
+		},
+		async run(action) {
+			this.busy = true;
+			try {
+				await action();
+			} catch (e) {
+				showError(e);
+			} finally {
+				this.busy = false;
+			}
+		},
+		/** Clipboard to clipboard, without touching the save that is open in the editor. */
+		quickAction(action) {
+			this.uncopied = '';
+			return this.run(async () => {
+				const save = await loadSave(await readClipboard());
+				this.warnAboutVersion(save);
+				const message = await action(save);
+				const result = await exportSave(save);
+				if (await writeClipboard(result)) {
+					showToast(`${message} The changed save is in your clipboard.`);
+				} else {
+					this.uncopied = result;
+					showToast(`${message} Tap "Copy changed save" to finish.`);
+				}
+			});
+		},
+		editorAction(action) {
+			return this.run(async () => showToast(await action(this.save)));
+		},
+		setUnlockedVariables(count) {
+			const variables = unlockableVariables(this.save);
+			if (!Number.isInteger(count) || count < 0 || count > variables.length) {
+				showToast(`Enter a number from 0 to ${variables.length}.`, 'danger');
+				return;
+			}
+			variables.forEach(({ key }, i) => setValue(this.save, key, i < count));
+			setValue(this.save, 'StarBonusLevel1000', count);
+		},
+		setTheory(key, theory) {
+			setValue(this.save, key, theory);
+			const unlocked = numberedKeys(this.save, 'Theory').filter(item => isTheoryUnlocked(getValue(this.save, item.key))).length;
+			setValue(this.save, 'ResearchesMaxUnlockedTheories', Math.max(unlocked, getValue(this.save, 'ResearchesMaxUnlockedTheories')));
+		},
+	},
+});
+
+app.component('faq-page', { template: '#faq-page-template' });
+app.component('acknowledgments-page', { template: '#acknowledgments-page-template' });
+
+Object.assign(app.config.globalProperties, { t, TRANSLATIONS, STAR_BONUSES, VARIABLE_SYMBOLS });
+app.config.errorHandler = showError;
+app.mount('#app');

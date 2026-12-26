@@ -1,0 +1,29 @@
+:root {
+	color-scheme: dark;
+	--bs-link-color-rgb: 5, 250, 217;
+	--bs-link-hover-color-rgb: 4, 200, 174;
+}
+
+a { text-decoration: none; }
+kbd { unicode-bidi: isolate; }
+
+.form-control,
+.form-select { border: 1px solid rgba(255, 255, 255, 0.25); }
+.btn:focus,
+.form-control:focus { box-shadow: none; }
+.form-control.is-invalid { border-color: var(--bs-danger); }
+
+.icon {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	flex-shrink: 0;
+	vertical-align: -0.125em;
+}
+
+.card-header.toggle { cursor: pointer; }
+#savegame-input { resize: none; }
+.toast { opacity: 0.95; }
+
+.columns { columns: 16rem; column-gap: 20px; }
+.columns > li { break-inside: avoid; }

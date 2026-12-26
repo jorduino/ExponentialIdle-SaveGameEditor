@@ -1,174 +1,80 @@
-![Logo](https://unknowncollections.github.io/ExponentialIdle-SaveGameEditor/favicon-48x48.png)
-
 # Exponential Idle Save Game Editor
 
 Save game editor for the Android and iOS game Exponential Idle.
 
-
 ## Running the Editor
 
-**Access the live version directly:**
-<https://unknowncollections.github.io/ExponentialIdle-SaveGameEditor/>
+- **Access the live version directly:**
+<https://habjo.net/ExponentialIdle-SaveGameEditor/>
 
-*or*
+- **Download and run offline in browser:**
+<https://github.com/jorduino/ExponentialIdle-SaveGameEditor/archive/refs/heads/master.zip>
 
-**Download and run offline in browser:** 
-<https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor/archive/refs/heads/master.zip>
 1. Extract `master.zip` to folder
 2. Open `docs/index.html` in a modern, ever-green web browser
   
-## API Reference
+## Development
 
-- `src/components/`
-  - Any reuseable or job specific Vue components
-  - `DynamicInput.vue` and `ArrayInput.vue` can recursively use other `Input.vue` components as needed
-- `src/data/`
-  - Static data JSON files used to populate class structures or components
-- `src/lib/`
-  - Functional pure javascript classes
-  - `savegame.d.ts` is a Typescript interface for the save game format
-- `src/lib/third-party/1ekf/ExidleStars/`
-  - Git submodule of this repo: <https://github.com/1ekf/ExidleStars/tree/d248589f64f70d62d9c3c7fe63e832a1612bd324>
-  - License of that repository is here: <https://github.com/1ekf/ExidleStars/blob/d248589f64f70d62d9c3c7fe63e832a1612bd324/LICENSE>
-- `src/pages/`
-  - Vue components for each full page in the application
-- `src/styles/`
-  - Global Sass stylesheets for the application. Some Vue components may include extra, specific styling.
-- `src/App.vue`
-  - Main Vue component entrypoint for the application.
-- `src/index.js`
-  - Main Javascript entrypoint for the application.
-- `src/index.html`
-  - HTML template file. Includes the early styles for rendering the loading message.
+There is no build step. `docs/` is the website: edit a file, reload the page, and push to publish it.
 
-  
-## Building From Source
+- `docs/index.html`: the page, including the HTML templates of all components
+- `docs/js/app.js`: the interface, using [Vue](https://vuejs.org)
+- `docs/js/save.js`: loading and exporting saves, big numbers and theories
+- `docs/js/crypto.js`: encryption and decryption
+- `docs/js/optimizers.js`: the quick actions and optimizers
+- `docs/js/translations.js`: texts from the game
+- `docs/vendor/`: unmodified copies of Vue and the Bootswatch "Superhero" theme for Bootstrap
 
-#### Requirements
+Run the tests with `npm test`. They need a recent version of [Node.js](https://nodejs.org), but nothing has to be installed.
 
-1. Up to date Nodejs: <https://nodejs.dev/download/>
-2. Up to date Yarn: <https://yarnpkg.com/getting-started/install>
-3. Provide your own `src/lib/crypto.obfusicate.js`:
+### Supporting a new version of the game
 
-The interface this file must provide can be found in `src/lib/crypto.d.ts`:
+A save is a list of keys, and keys this editor doesn't know are kept and shown under `Raw Data`. After checking that a save
+from the new version works, add its `SaveVersion` to `KNOWN_SAVE_VERSIONS` in `docs/js/save.js`.
 
-```typescript
-export declare module Crypto {
-    function encrypt(text: string, compress?: boolean): string;
-    function decrypt(text: string): string;
-}
-
-export declare module Utils {
-    function intToBytes(num: number, littleEndian?: boolean): Uint8Array;
-    function stringToU8arr(bStr: string): Uint8Array;
-    function u8Arr2Hex(u8: Uint8Array): string;
-    function mergeTypedArrays(a: ArrayLike<any>, b: ArrayLike<any>): ArrayLike<any>;
-    function desDecrypt(data: Uint8Array, key: string, iv: string): Uint8Array;
-    function desEncrypt(data: Uint8Array, key: string, iv: string): Uint8Array;
-    function sha512(msg: string): string;
-}
-```
-
-In short, this JavaScript file must export a `Crypto` class and `Utils` class with those listed static functions. Example:
-
-```javascript
-export class Utils {
-    static intToBytes(num, littleEndian) {
-
-    }
-
-    static stringToU8arr(bStr) {
-
-    }
-
-    static u8Arr2Hex(u8) {
-
-    }
-
-    static sha512(msg) {
-
-    }
-
-    static mergeTypedArrays(a, b) {
-
-    }
-
-    static desDecrypt(data, key, iv) {
-
-    }
-
-    static desEncrypt(data, key, iv) {
-
-    }
-}
-
-export class Crypto {
-    static encrypt(text, compress) {
-
-    }
-
-    static decrypt(text) {
-
-    }
-}
-```
-
-1. Clone the repository: `git clone https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor.git`
-2. Initialize any submodules `git submodules init`
-3. With `src/lib/crypto.obfusicate.js` in place, the build steps are the following commands to be executed on the command line in the root folder:
-  - `yarn install`
-  - `yarn run build`
 ## FAQ
 
-#### Why did you create this?
+### Why did you create this?
 
 I was curious how the game worked internally. So I decided to make this app a by-product of that information.
 
-#### Why do you require an in-game purchase to use this app?
+### Why do you require an in-game purchase to use this app?
 
 Initially, I didn't have this in place. However, I realized that this app can give you the advantages of one of the in-game purchases (Permanent Ad Reward). This means the app could lessen the game creator's monetary support. So, I either had to kill this project or implement the purchase requirement.
 
-#### This app is open source, but why is part of it obfuscated? What are you hiding?
+### How are the save games encrypted?
 
-The obfuscated file is `crypto.js`. This is the file that handles the decryption, encryption, and in-game purchase verification.
+The game compresses the save with gzip and encrypts it with DES. The code is in `docs/js/crypto.js`. It used to be obfuscated, but it no longer is.
 
-Yes, JavaScript obfuscation is reversible. Still, I believe that anyone who is successful at deobfuscation could decrypt the save games themselves anyway.
-
-Anyone wishing to have a closer look at this file for security purposes can contact me.
-
-#### Why did you make this open-source at all?
+### Why did you make this open-source at all?
 
 It is my deepest hope that someone can use any or all of this code to learn something new.
 
-#### Where did the translations come from?
+### Where did the translations come from?
 
 The game has a beautiful language mechanism and a fantastic team of translators. Where possible, I tried to use game keywords so that this app could be automatically translated, even at a small cost of clarity.
 
-#### I am one of the authors of one of the translations. Unfortunately, I do not want you to use my work. Can you remove it?
+### I am one of the authors of one of the translations. Unfortunately, I do not want you to use my work. Can you remove it?
 
-Send a pull request with the `src/lib/i18n.json` file edited and proof that you are its author to remove your work.
+Send a pull request with the `docs/js/translations.js` file edited and proof that you are its author to remove your work.
 
-#### If I load and export a save without changing anything, the save data string changes. Why?
+### If I load and export a save without changing anything, the save data string changes. Why?
 
-Three main reasons:
+Your data stays the same, but the save is marked as edited and is compressed again, which changes the text.
 
-1. Date precision for milliseconds is less precise in the web browser versus the game. This doesn't really effect gameplay, but it prevents exact recreations of the save string.
-2. Big number precision is less due to the web browser holding less decimal places in total. This doesn't really effect gameplay, but it prevents exact recreations of the save string.
-3. Save game strings are compressed before they are encrypted. The game doesn't use the highest compression possible when exporting, this app does. The game can still load the higher compressed save strings, so it's a win/win.
-
-#### The app doesn't work!
+### The app doesn't work
 
 Make an issue in this app's GitHub repo following the proper issue guidelines.
 
-#### The app corrupted my save!
+### The app corrupted my save
 
 As noted on the main page, this app is not responsible for any broken save. Therefore, make a backup of your save first.
 
-#### The app froze my phone!
+### The app froze my phone
 
 This can happen if the game attempts to load an invalid save. If this happens, please make an issue in this app's GitHub repo and include what you changed.
 
-#### What are some practical, non-cheaty things you can do?
+### What are some practical, non-cheaty things you can do?
 
 - Automatically update your permanent star levels and students without having to enter each value into the game manually.
 - Recover your game if you lost it and don't want to start over.
@@ -176,7 +82,7 @@ This can happen if the game attempts to load an invalid save. If this happens, p
 - Edit long auto-prestige and auto-supremacy formulas easier.
 - Test different game play methods quickly to find optimal speed running strategies.
 
-#### What are some practical, kinda-cheaty things you can do?
+### What are some practical, kinda-cheaty things you can do?
 
 - Change the current in-game time to speed through offline progress (maximum 1 week at a time).
 - Change the automation rate to be much faster than what the star bonus reward gives you. Careful, you might lag your game!
@@ -184,11 +90,11 @@ This can happen if the game attempts to load an invalid save. If this happens, p
 - Unlock auto-buy for Theories you haven't even unlocked yet; skip the initial grind!
 - Change the default acceleration rate to act like you're always holding the acceleration button.
 
-#### What's the Raw Data section?
+### What's the Raw Data section?
 
 This is all the data from the save game in its *(mostly)* raw form. Editing values in other sections will update the Raw Data section as well, sometimes in multiple places. Be careful editing directly in this area as there are fewer checks for invalid inputs.
 
-#### I changed some things, but they didn't affect the game at all. What things can you not do?
+### I changed some things, but they didn't affect the game at all. What things can you not do?
 
 Some items require something to be changed in multiple places in `Raw Data`. If you're directly editing in `Raw Data` you may need to edit things in multiple places.
 
@@ -200,14 +106,13 @@ There are also some things in the save game that the game will not load when doi
 - `Raw Data > Session > HasGoneBackwardInTime`
 - Any of the items in `Raw Data > Statistics` that relate to installation time
 
-#### What about other games?
+### What about other games?
 
 If the game works similarly (import/export of save games), and the game is interesting, email me.
 
-  
 ## License
 
-```
+```plaintext
 This is free and unencumbered software released into the public domain.
 
 Anyone is free to copy, modify, publish, use, compile, sell, or
@@ -233,13 +138,19 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to https://unlicense.org/
 ```
+
 ## Acknowledgements
 
-#### Exponential Idle game by `Gilles-Philippe Paillé @ Conic Games`
+### Exponential Idle game by `Gilles-Philippe Paillé @ Conic Games`
 
 - Download and play the game at: <https://conicgames.github.io/exponentialidle/index.html>
 - Reddit Community: <https://www.reddit.com/r/ExponentialIdle>
 - Discord Community: <https://discord.gg/S9UheTC>
 
-#### Find the full attributions and acknowledgements: 
-<https://unknowncollections.github.io/ExponentialIdle-SaveGameEditor/#/acknowledgments>
+### Original Exponential Idle Save Game Editor by `UnknownCollections`
+
+<https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor>
+
+### Find the full attributions and acknowledgements
+
+<https://jorduino.github.io/ExponentialIdle-SaveGameEditor/#/acknowledgments>
