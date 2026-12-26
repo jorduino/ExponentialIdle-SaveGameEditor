@@ -42,16 +42,22 @@
 
 	<!-- Page layout -->
 	<script type="text/x-template" id="app-template">
-		<nav class="navbar navbar-expand-md bg-dark mb-4" data-bs-theme="dark">
+		<nav class="navbar navbar-expand-lg bg-dark mb-4" data-bs-theme="dark">
 			<div class="container">
 				<span class="navbar-brand mb-0 h1">Exponential Idle<br>Save Game Editor v{{ version }}</span>
 				<button class="navbar-toggler" type="button" aria-label="Menu" @click="menuOpen = !menuOpen"><span class="navbar-toggler-icon"></span></button>
-				<div class="collapse navbar-collapse mt-3 mt-md-0" :class="{ show: menuOpen }">
+				<div class="collapse navbar-collapse mt-3 mt-lg-0" :class="{ show: menuOpen }">
 					<div class="navbar-nav ms-auto" @click="menuOpen = false">
 						<a class="nav-link" :class="{ active: page === 'editor-page' }" href="#/">{{ t('ImpExpPopupTitle') }}</a>
 						<a class="nav-link" :class="{ active: page === 'acknowledgments-page' }" href="#/acknowledgments">{{ t('InstructionsSectionTitle16') }}</a>
 						<a class="nav-link" :class="{ active: page === 'faq-page' }" href="#/faq">FAQ</a>
 						<a class="nav-link" href="https://github.com/jorduino/ExponentialIdle-SaveGameEditor" target="_blank" rel="noopener">Source Code</a>
+					</div>
+					<div class="input-group language ms-lg-3 mt-2 mt-lg-0">
+						<label class="input-group-text" for="language" title="Language"><icon name="translate"></icon></label>
+						<select class="form-select bg-dark text-white" id="language" aria-label="Language" v-model="i18n.language">
+							<option v-for="(texts, code) in TRANSLATIONS" :value="code">{{ texts.Language }}</option>
+						</select>
 					</div>
 				</div>
 			</div>
@@ -62,17 +68,8 @@
 		</main>
 
 		<footer class="mt-5 py-3 bg-dark">
-			<div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
-				<div class="input-group w-auto">
-					<label class="input-group-text" for="language"><icon name="translate"></icon></label>
-					<select class="form-select bg-dark text-white" id="language" v-model="i18n.language">
-						<option v-for="(texts, code) in TRANSLATIONS" :value="code">{{ texts.Language }}</option>
-					</select>
-				</div>
-				<div class="text-center">
-					This website is not affiliated with the game developer.<br>
-					Your save stays in your browser.
-				</div>
+			<div class="container text-center small opacity-75">
+				Your save stays in your browser. This website is not affiliated with the game developer.
 			</div>
 		</footer>
 

@@ -21,6 +21,7 @@ kbd { unicode-bidi: isolate; }
 	vertical-align: -0.125em;
 }
 
+.language { width: auto; max-width: 13rem; flex-wrap: nowrap; }
 .card-header.toggle { cursor: pointer; }
 #savegame-input { resize: none; }
 .toast { opacity: 0.95; }
