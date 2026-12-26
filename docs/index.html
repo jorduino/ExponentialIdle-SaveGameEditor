@@ -190,7 +190,7 @@
 		<div class="btn-group mb-4 d-flex">
 			<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="paste"><icon name="clipboard"></icon> Paste</button>
 			<button v-if="save" type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="store"><icon name="save"></icon> Save</button>
-			<button v-if="save" type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="copy(encoded)"><icon name="clipboard-plus"></icon> Copy</button>
+			<button v-if="save" type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="copy"><icon name="clipboard-plus"></icon> Copy</button>
 		</div>
 
 		<div class="card bg-dark text-white mb-3">
@@ -200,9 +200,9 @@
 				<div v-if="showQuickHelp" class="mt-2">
 					Quick Actions will automatically:
 					<ol>
-						<li>Load your save from the clipboard</li>
+						<li>Use the save in the text box, or load it from the clipboard if the box is empty</li>
 						<li>Apply the action</li>
-						<li>Copy the changed save back to the clipboard</li>
+						<li>Put the changed save in the text box and copy it to the clipboard</li>
 					</ol>
 					<strong>Make sure to keep a copy of your save somewhere, just in case!</strong>
 				</div>
@@ -211,10 +211,6 @@
 				<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" :disabled="busy" @click="quickAction(addOfflineWeek)">+1 Offline Week</button>
 				<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" :disabled="busy" @click="quickAction(optimizeStars)">Auto Stars</button>
 				<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" :disabled="busy" @click="quickAction(optimizeStudents)">Auto Students</button>
-			</div>
-			<!-- iPhones only allow copying right after a tap, so a slow action may need a second one. -->
-			<div v-if="uncopied" class="card-footer p-3">
-				<button type="button" class="btn btn-primary btn-lg w-100" @click="copy(uncopied)"><icon name="clipboard-plus"></icon> Copy changed save</button>
 			</div>
 		</div>
 

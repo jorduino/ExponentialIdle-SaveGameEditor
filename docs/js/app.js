@@ -222,7 +222,7 @@ app.component('editor-page', {
 		encoded: '', // the text in the box
 		save: null, // the loaded save, see save.js
 		busy: false,
-		uncopied: '', // the result of a quick action that could not be copied automatically
+		exported: '', // the loaded save as it is in the text box, to notice later edits
 		showImportHelp: false,
 		showQuickHelp: false,
 	}),
@@ -245,6 +245,7 @@ app.component('editor-page', {
 				this.save = null; // start with fresh inputs
 				await this.$nextTick();
 				this.save = save;
+				this.exported = JSON.stringify(save);
 				this.warnAboutVersion(save);
 				return true;
 			} catch (e) {
@@ -270,20 +271,27 @@ app.component('editor-page', {
 				showError(e);
 			}
 		},
-		async store() {
-			if (this.$refs.form.querySelector('.is-invalid')) {
+		/** Puts the loaded save, with all edits, in the text box. Returns whether that worked. */
+		async updateText() {
+			if (this.$refs.form?.querySelector('.is-invalid')) {
 				showToast('One or more inputs are not valid and have been marked.', 'danger');
-				return;
+				return false;
 			}
-			this.encoded = await exportSave(this.save);
-			showToast('Changes saved. Copy the text and import it in the game.');
+			const json = JSON.stringify(this.save);
+			if (json !== this.exported) {
+				this.encoded = await exportSave(this.save);
+				this.exported = json;
+			}
+			return true;
 		},
-		async copy(text) {
-			if (await writeClipboard(text)) {
-				if (text === this.uncopied) this.uncopied = '';
+		async store() {
+			if (await this.updateText()) showToast('Changes saved. Copy the text and import it in the game.');
+		},
+		async copy() {
+			if (!await this.updateText()) return;
+			if (await writeClipboard(this.encoded)) {
 				showToast('Save game copied to clipboard.');
 			} else {
-				this.encoded = text;
 				await this.$nextTick();
 				this.$refs.input.select();
 				showToast('Your browser did not allow copying. Copy the selected text instead.', 'danger');
@@ -299,20 +307,18 @@ app.component('editor-page', {
 				this.busy = false;
 			}
 		},
-		/** Clipboard to clipboard, without touching the save that is open in the editor. */
+		/** Changes the save in the text box, or the one in the clipboard if the box is empty, and copies the result. */
 		quickAction(action) {
-			this.uncopied = '';
 			return this.run(async () => {
-				const save = await loadSave(await readClipboard());
-				this.warnAboutVersion(save);
-				const message = await action(save);
-				const result = await exportSave(save);
-				if (await writeClipboard(result)) {
-					showToast(`${message} The changed save is in your clipboard.`);
-				} else {
-					this.uncopied = result;
-					showToast(`${message} Tap "Copy changed save" to finish.`);
+				if (!this.save) {
+					if (!this.encoded.trim()) this.encoded = await readClipboard();
+					if (!await this.load()) return;
 				}
+				if (!await this.updateText()) return;
+				const message = await action(this.save);
+				await this.updateText();
+				const copied = await writeClipboard(this.encoded);
+				showToast(`${message} ${copied ? 'The changed save is in your clipboard.' : 'Tap "Copy" to copy the changed save.'}`);
 			});
 		},
 		editorAction(action) {
