@@ -125,6 +125,26 @@ function totalStars(save) {
 		.reduce((total, key) => total + bigToNumber(getValue(save, key)), achievementStars(save));
 }
 
+// What each level of the other things in the star shop costs, by the id in StarBonusLevel. Permanent levels (4001 and up) are in stars.js.
+const STAR_SHOP_COSTS = {
+	1000: level => 15 * (1 + level ** 2), // one more variable
+	2000: () => 15, // buy all button
+	2001: () => 200, // auto variables
+	2002: () => 200, // auto upgrades
+	2003: () => 500, // auto prestige
+	2004: level => 500 + 750 * level, // automation rate
+	2005: () => 100000, // auto supremacy
+	3000: () => 50, // acceleration button
+};
+
+/** The stars in everything that Auto Stars leaves alone. */
+function starShopCost(save) {
+	return Object.entries(STAR_SHOP_COSTS).reduce((total, [id, cost]) => {
+		const levels = save[`StarBonusLevel${id}`] ? getValue(save, `StarBonusLevel${id}`) : 0;
+		return total + Array.from({ length: levels }, (_, level) => cost(level)).reduce((sum, price) => sum + price, 0);
+	}, 0);
+}
+
 const unlockableVariables = save => numberedKeys(save, 'VariableIsAvailable').slice(4); // x, y, z and s are always available
 
 async function optimizeStars(save) {
@@ -133,7 +153,8 @@ async function optimizeStars(save) {
 	}
 	const logF = bigLogLog10(getValue(save, 'FunctionValue'));
 	if (!(logF >= 10)) throw new UserError('Unable to calculate optimal stars, f(t) too small. Must be greater than ee10');
-	const available = Math.floor(totalStars(save) - bigToNumber(getValue(save, 'StarsPermanentUsedAmount2')));
+	const shopCost = starShopCost(save);
+	const available = Math.floor(totalStars(save) - bigToNumber(getValue(save, 'StarsPermanentUsedAmount2')) - shopCost);
 	if (available <= 50) throw new UserError('Unable to calculate optimal stars, available stars too small. Must have more than 50 free');
 
 	await new Promise(resolve => setTimeout(resolve, 50)); // let the page show that it is busy, because this can take a few seconds
@@ -142,6 +163,6 @@ async function optimizeStars(save) {
 		setValue(save, `VariableFreeLevel${i + 1}`, level);
 		setValue(save, `StarBonusLevel${4001 + i}`, level);
 	});
-	setValue(save, 'StarsUsedAmount2', makeBig(1, used, 0));
+	setValue(save, 'StarsUsedAmount2', makeBig(1, shopCost + used, 0));
 	return 'Updated all permanent variable levels.';
 }

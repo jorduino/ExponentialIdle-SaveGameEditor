@@ -149,6 +149,23 @@ test('Auto Stars spends the free stars and keeps permanently used ones', async (
 	await assert.rejects(site.optimizeStars({ ...save, StarsTapAmount2: big(240) }), site.UserError);
 });
 
+test('Auto Stars pays for the other things in the star shop first', async () => {
+	const shop = { 1000: 16, 2000: 1, 2001: 1, 2002: 1, 2003: 1, 2004: 3, 2005: 1, 3000: 1 };
+	const save = await sampleSave({
+		FunctionValue: JSON.stringify({ Sign: 1, Exponent: 2494, Depth: 2 }),
+		StarsTapAmount2: big(143790), StarsTickAmount2: big(0), StarsMinigameAmount2: big(0), StarsPermanentUsedAmount2: big(235), UpgradeLevel3002: '0',
+		...Object.fromEntries(Object.entries(shop).map(([id, level]) => [`StarBonusLevel${id}`, String(level)])),
+	});
+	for (const { key } of site.numberedKeys(save, 'AchievementUnlocked')) save[key] = 'false';
+	for (const { key } of site.numberedKeys(save, 'VariableIsAvailable')) save[key] = 'true';
+	assert.equal(site.starShopCost(save), 123555); // the price of everything in the game
+	await site.optimizeStars(save);
+	assert.equal(save.StarBonusLevel4017, '37'); // as with 20000 stars and an empty shop
+	assert.equal(site.bigToNumber(JSON.parse(save.StarsUsedAmount2)), 143555);
+	for (const [id, level] of Object.entries(shop)) assert.equal(save[`StarBonusLevel${id}`], String(level));
+	await assert.rejects(site.optimizeStars({ ...save, StarsTapAmount2: big(123800) }), site.UserError);
+});
+
 test('an offline week moves the closing time back seven days', async () => {
 	const save = await sampleSave({ SessionSessionClosedTimeUtc: '"2026-12-26T01:44:13.783777Z"' });
 	site.addOfflineWeek(save);
