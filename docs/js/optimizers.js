@@ -14,7 +14,7 @@ function addOfflineWeek(save) {
 }
 
 /* ---------- Students ----------
- * Formulas from https://conicgames.github.io/exponentialidle/students.html by Niedzielan.
+ * Formulas from https://conicgames.github.io/exponentialidle/students.html by Niedzielan, Milla and AfuroZamurai.
  */
 
 const THEORY_COSTS = [20, 5, 5, 5, 5, 5, 5, 5, 40];

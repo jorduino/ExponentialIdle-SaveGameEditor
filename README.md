@@ -99,10 +99,12 @@ If something doesn't work, [open an issue](https://github.com/jorduino/Exponenti
 
 - [Exponential Idle](https://conicgames.github.io/exponentialidle/index.html) by Gilles-Philippe Paillé at Conic Games. Community: [Reddit](https://www.reddit.com/r/ExponentialIdle), [Discord](https://discord.gg/S9UheTC)
 - [Original save game editor](https://github.com/UnknownCollections/ExponentialIdle-SaveGameEditor) by UnknownCollections
-- Star optimizer formulas from the [Exponential Idle Wiki](https://exponential-idle.fandom.com/wiki/Instructions), with results checked against the [star optimizer](https://github.com/1ekf/ExidleStars) by Eaux Tacous#1021
-- [Student optimizer](https://github.com/Niedzielan/ExponentialIdleStudentOptimiser) formulas by Niedzielan
+- Star optimizer formulas and [achievement rewards](https://exponential-idle.fandom.com/wiki/Achievements) from the [Exponential Idle Wiki](https://exponential-idle.fandom.com/wiki/Instructions), with results checked against the [star optimizer](https://github.com/1ekf/ExidleStars) by Eaux Tacous#1021
+- [Student optimizer](https://github.com/Niedzielan/ExponentialIdleStudentOptimiser) formulas by Niedzielan, with Milla and AfuroZamurai
+- Theory prices and starting values from the [theory simulator](https://exponential-developers.github.io/sim-3.0/) by XLII and the Exponential Developers, whose results were also used for comparison. None of its code is used
+- Theory equations and strategies from the [Exponential Idle Guides](https://exponential-idle-guides.netlify.app/) and the [wiki](https://exponential-idle.fandom.com/wiki/Theories)
 
-The [acknowledgments page](https://habjo.net/ExponentialIdle-SaveGameEditor/#/acknowledgments) also lists the game's translators and the open source software used.
+The [acknowledgments page](https://habjo.net/ExponentialIdle-SaveGameEditor/#/acknowledgments) also lists the authors of those guides and strategies, the game's translators and the open source software used.
 
 ## License
 
