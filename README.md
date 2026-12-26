@@ -17,7 +17,7 @@ Edit your save from the Android and iOS game [Exponential Idle](https://conicgam
 3. Use a quick action, or change values in the sections below and tap **Save**.
 4. Tap **Copy**, then import the save in the game.
 
-The text box always holds the result of your last save or quick action. If your browser blocks the clipboard, copy the text from there.
+The text box always holds the result of your last save or quick action. If your browser blocks the clipboard, copy the text from there. **Restore original** undoes everything since you loaded the save.
 
 ### Quick actions
 

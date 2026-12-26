@@ -122,6 +122,7 @@ let lastInputId = 0;
 
 app.component('value-input', {
 	template: '#value-input-template',
+	inject: ['editor'],
 	props: { text: String }, // JSON text
 	emits: ['update:text'],
 	data: () => ({ id: `input-${++lastInputId}`, draft: '', invalid: false }),
@@ -132,6 +133,7 @@ app.component('value-input', {
 	},
 	watch: {
 		text: { immediate: true, handler() { this.resetDraft(); } },
+		'editor.restores'() { this.resetDraft(); },
 	},
 	methods: {
 		childText,
@@ -222,6 +224,8 @@ app.component('editor-page', {
 		encoded: '', // the text in the box
 		save: null, // the loaded save, see save.js
 		busy: false,
+		original: null, // the save as it was loaded: { encoded, json }
+		restores: 0, // counts restores, so that inputs know when to drop what was typed
 		exported: '', // the loaded save as it is in the text box, to notice later edits
 		showImportHelp: false,
 		showQuickHelp: false,
@@ -232,6 +236,7 @@ app.component('editor-page', {
 			const time = new Date(this.save.LastTimeUtc ? getValue(this.save, 'LastTimeUtc') : NaN);
 			return isNaN(time) ? 'unknown date' : time.toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 		},
+		isChanged() { return JSON.stringify(this.save) !== this.original.json; },
 		saveProgress() { return formatBig(getValue(this.save, 'FunctionValue'), 2); },
 		unlockedVariables() { return unlockableVariables(this.save).filter(({ key }) => getValue(this.save, key)).length; },
 	},
@@ -252,6 +257,7 @@ app.component('editor-page', {
 				await this.$nextTick();
 				this.save = save;
 				this.exported = JSON.stringify(save);
+				this.original = { encoded, json: this.exported };
 				this.warnAboutVersion(save);
 				return true;
 			} catch (e) {
@@ -289,6 +295,14 @@ app.component('editor-page', {
 				this.exported = json;
 			}
 			return true;
+		},
+		/** Undoes everything since the save was loaded. */
+		restore() {
+			Object.assign(this.save, JSON.parse(this.original.json));
+			this.encoded = this.original.encoded;
+			this.exported = this.original.json;
+			this.restores++;
+			showToast('Restored the save as it was when you loaded it.');
 		},
 		async store() {
 			if (await this.updateText()) showToast('Changes saved. Copy the text and import it in the game.');

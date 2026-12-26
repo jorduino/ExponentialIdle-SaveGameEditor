@@ -189,6 +189,7 @@
 			v-model="encoded" @input="load" @click="$event.target.select()"></textarea>
 		<div v-if="save" id="loaded-save" class="py-2">
 			Loaded save: <strong>{{ saveTime }}</strong> &middot; f(t) = <strong>{{ saveProgress }}</strong>
+			<button v-if="isChanged" type="button" class="btn btn-sm btn-outline-warning ms-2" :disabled="busy" @click="restore">Restore original</button>
 		</div>
 		<div class="btn-group mb-4 d-flex">
 			<button type="button" class="btn btn-lg btn-outline-secondary text-white w-100" @click="paste"><icon name="clipboard"></icon> Paste</button>
